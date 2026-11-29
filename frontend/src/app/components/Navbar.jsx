@@ -60,7 +60,12 @@ export default function Navbar() {
   const handleSearch = (e) => {
     e.preventDefault();
     if (!search.trim()) return;
-    router.push(`/recycle-craft?search=${encodeURIComponent(search)}`);
+    const q = search.trim();
+    if (pathname === "/fanwork") {
+      router.push(`/fanwork?search=${encodeURIComponent(q)}`);
+    } else {
+      router.push(`/recycle-craft?search=${encodeURIComponent(q)}`);
+    }
   };
 
   if (
@@ -118,22 +123,20 @@ export default function Navbar() {
             <Link href="/kuis" className="text-white font-medium hover:text-white/80 transition text-sm">Kuis</Link>
           </ul>
 
-          {/* SEARCH BAR KHUSUS RECYCLE CRAFT */}
-          {pathname === "/recycle-craft" && (
-            <form
-              onSubmit={handleSearch}
-              className="hidden md:flex items-center bg-white rounded-lg px-3 py-1 w-[280px]"
-            >
-              <Search size={18} className="text-gray-400 mr-2" />
-              <input
-                type="text"
-                placeholder="Cari karya..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full outline-none text-sm"
-              />
-            </form>
-          )}
+          {/* SEARCH BAR - TAMPIL DI SEMUA HALAMAN */}
+          <form
+            onSubmit={handleSearch}
+            className="hidden md:flex items-center bg-white rounded-lg px-3 py-1.5 w-[200px] lg:w-[260px] shadow-inner"
+          >
+            <Search size={16} className="text-gray-400 mr-2 shrink-0" />
+            <input
+              type="text"
+              placeholder="Cari karya atau ide..."
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              className="w-full outline-none text-xs sm:text-sm text-gray-800 placeholder-gray-400 bg-transparent"
+            />
+          </form>
 
           {/* RIGHT SIDE */}
           <div className="hidden md:flex items-center">
@@ -183,7 +186,24 @@ export default function Navbar() {
 
         {/* MOBILE MENU */}
         {isMenuOpen && (
-          <div className="md:hidden bg-[#66AC6E] pb-4 pt-2 px-2 space-y-1.5 border-t border-white/20">
+          <div className="md:hidden bg-[#66AC6E] pb-4 pt-2 px-3 space-y-2 border-t border-white/20">
+            {/* Search Input for Mobile */}
+            <form
+              onSubmit={(e) => {
+                setIsMenuOpen(false);
+                handleSearch(e);
+              }}
+              className="flex items-center bg-white rounded-lg px-3 py-2 w-full shadow-sm"
+            >
+              <Search size={16} className="text-gray-400 mr-2 shrink-0" />
+              <input
+                type="text"
+                placeholder="Cari karya atau ide..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="w-full outline-none text-sm text-gray-800 placeholder-gray-400"
+              />
+            </form>
             <Link href="/" onClick={() => setIsMenuOpen(false)} className="block px-4 py-2 text-white hover:bg-white/10 rounded-lg text-sm font-medium">Home</Link>
             <Link href="/what-to-do" onClick={() => setIsMenuOpen(false)} className="block px-4 py-2 text-white hover:bg-white/10 rounded-lg text-sm font-medium">What To Do</Link>
             <Link href="/zero-waste-lifestyle" onClick={() => setIsMenuOpen(false)} className="block px-4 py-2 text-white hover:bg-white/10 rounded-lg text-sm font-medium">Zero Waste Lifestyle</Link>

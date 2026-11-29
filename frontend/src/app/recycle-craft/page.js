@@ -280,6 +280,13 @@ export default function RecycleCraftPage() {
       console.error(e);
     }
 
+    // Check URL search parameter from Navbar
+    if (typeof window !== "undefined") {
+      const params = new URLSearchParams(window.location.search);
+      const q = params.get("search");
+      if (q) setSearchQuery(q);
+    }
+
     return () => {
       if (unsub) unsub();
     };
