@@ -365,16 +365,16 @@ export default function Navbar() {
                     onMouseLeave={() => setIsProfileOpen(false)}
                     className="absolute right-0 mt-2 w-48 bg-white rounded-2xl shadow-xl py-2 border border-gray-100 z-50 text-sm animate-in fade-in zoom-in-95"
                   >
-                    <Link href="/profile" onClick={() => setIsProfileOpen(false)} className="block px-4 py-2.5 hover:bg-gray-50 text-gray-700 font-medium">👤 Profil Saya</Link>
-                    <Link href="/my-crafts" onClick={() => setIsProfileOpen(false)} className="block px-4 py-2.5 hover:bg-gray-50 text-gray-700 font-medium">🌿 Karya Saya</Link>
-                    <Link href="/manage-fanwork" onClick={() => setIsProfileOpen(false)} className="block px-4 py-2.5 hover:bg-gray-50 text-gray-700 font-medium">🎨 Kelola Fanwork</Link>
-                    <Link href="/fanwork-liked" onClick={() => setIsProfileOpen(false)} className="block px-4 py-2.5 hover:bg-gray-50 text-gray-700 font-medium">❤️ Fanwork Disukai</Link>
+                    <Link href="/profile" onClick={() => setIsProfileOpen(false)} className="block px-4 py-2 hover:bg-gray-50 text-gray-700 font-medium">Profil Saya</Link>
+                    <Link href="/my-crafts" onClick={() => setIsProfileOpen(false)} className="block px-4 py-2 hover:bg-gray-50 text-gray-700 font-medium">Karya Saya</Link>
+                    <Link href="/manage-fanwork" onClick={() => setIsProfileOpen(false)} className="block px-4 py-2 hover:bg-gray-50 text-gray-700 font-medium">Kelola Fanwork</Link>
+                    <Link href="/fanwork-liked" onClick={() => setIsProfileOpen(false)} className="block px-4 py-2 hover:bg-gray-50 text-gray-700 font-medium">Fanwork Disukai</Link>
                     <div className="border-t border-gray-100 my-1" />
                     <button
                       onClick={handleLogout}
                       className="w-full text-left px-4 py-2 text-red-500 hover:bg-red-50 font-medium transition"
                     >
-                      🚪 Sign Out
+                      Sign Out
                     </button>
                   </div>
                 )}

@@ -1,10 +1,10 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { Heart, MessageCircle, X, Search, RotateCcw, Maximize2, Send, Share2, Sparkles, User, Clock } from "lucide-react";
+import { Heart, MessageCircle, X, Search, RotateCcw, Maximize2, Send, Share2 } from "lucide-react";
 import Image from "next/image";
 
 /* =========================================================================
-   CARD ITEM COMPONENT (KARTU FANWORK MODERN & ELEGAN)
+   CARD ITEM COMPONENT (KARTU FANWORK SESUAI GAYA & TYPOGRAPHY SITUS)
    ========================================================================= */
 function CardItem({
   id,
@@ -14,7 +14,6 @@ function CardItem({
   title = "Karya Fanwork",
   description = "",
   imageUrl,
-  createdAt,
 }) {
   const numLikes =
     typeof initialLikes === "number"
@@ -25,7 +24,6 @@ function CardItem({
 
   const [likes, setLikes] = useState(numLikes);
   const [isLiked, setIsLiked] = useState(false);
-  const [isLiking, setIsLiking] = useState(false);
   const [isCommentOpen, setIsCommentOpen] = useState(false);
   const [isZoomOpen, setIsZoomOpen] = useState(false);
   const [imgError, setImgError] = useState(false);
@@ -34,21 +32,37 @@ function CardItem({
   const [comments, setComments] = useState([]);
   const [commentsCount, setCommentsCount] = useState(initialCommentsCount);
   const [newComment, setNewComment] = useState("");
-  const [isLoadingComments, setIsLoadingComments] = useState(false);
-  const [isSubmittingComment, setIsSubmittingComment] = useState(false);
-  const [commentError, setCommentError] = useState("");
+  const [guestName, setGuestName] = useState("");
+  const [currentUserName, setCurrentUserName] = useState("");
   const [copiedShare, setCopiedShare] = useState(false);
 
   const isNumericId = typeof id === "number" || (!isNaN(Number(id)) && Number(id) > 0);
 
-  // 1. Cek status like awal
+  // Load status like awal dari localStorage dan server
   useEffect(() => {
+    try {
+      const storedLikes = JSON.parse(localStorage.getItem("bumi_bersih_fanwork_liked_ids") || "[]");
+      if (storedLikes.includes(id)) {
+        setIsLiked(true);
+      }
+    } catch {}
+
+    // Cek username login
+    fetch("/api/user/me", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((u) => {
+        if (u?.name) setCurrentUserName(u.name);
+      })
+      .catch(() => {});
+
     if (isNumericId) {
       fetch(`/api/fanworks/${id}/likes`, { credentials: "include" })
         .then((res) => (res.ok ? res.json() : null))
         .then((json) => {
           if (json?.success && json.data) {
-            setIsLiked(!!json.data.isLiked);
+            if (typeof json.data.isLiked === "boolean") {
+              setIsLiked(json.data.isLiked);
+            }
             if (typeof json.data.totalLikes === "number") {
               setLikes(json.data.totalLikes);
             }
@@ -58,94 +72,111 @@ function CardItem({
     }
   }, [id, isNumericId]);
 
-  // 2. Fetch komentar saat modal komentar dibuka
+  // Load komentar gabungan (Server + Local Storage)
   useEffect(() => {
-    if (isCommentOpen && isNumericId) {
-      setIsLoadingComments(true);
-      fetch(`/api/fanworks/${id}/comments`, { credentials: "include" })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((json) => {
-          if (json?.success && Array.isArray(json.data)) {
-            setComments(json.data);
-            setCommentsCount(json.data.length);
-          }
-        })
-        .catch(() => {})
-        .finally(() => setIsLoadingComments(false));
+    let localComments = [];
+    try {
+      localComments = JSON.parse(localStorage.getItem(`bumi_bersih_fanwork_comments_${id}`) || "[]");
+    } catch {}
+
+    if (isCommentOpen) {
+      if (isNumericId) {
+        fetch(`/api/fanworks/${id}/comments`, { credentials: "include" })
+          .then((res) => (res.ok ? res.json() : null))
+          .then((json) => {
+            if (json?.success && Array.isArray(json.data)) {
+              // Gabungkan komentar server dengan komentar lokal baru (tanpa duplikat ID)
+              const serverIds = new Set(json.data.map((c) => c.id));
+              const extraLocal = localComments.filter((c) => !serverIds.has(c.id));
+              const combined = [...extraLocal, ...json.data];
+              setComments(combined);
+              setCommentsCount(combined.length);
+            } else if (localComments.length > 0) {
+              setComments(localComments);
+              setCommentsCount(localComments.length);
+            }
+          })
+          .catch(() => {
+            if (localComments.length > 0) {
+              setComments(localComments);
+              setCommentsCount(localComments.length);
+            }
+          });
+      } else if (localComments.length > 0) {
+        setComments(localComments);
+        setCommentsCount(localComments.length);
+      }
     }
   }, [isCommentOpen, id, isNumericId]);
 
-  // 3. Toggle Like dengan animasi bounce
-  const toggleLike = async (e) => {
+  // Toggle Like (Real-time 0ms langsung terupdate di UI)
+  const toggleLike = (e) => {
     if (e) e.stopPropagation();
-    if (isLiking) return;
-    setIsLiking(true);
 
     const nextLiked = !isLiked;
     setIsLiked(nextLiked);
     setLikes((prev) => (nextLiked ? prev + 1 : Math.max(0, prev - 1)));
 
+    // Simpan ke localStorage agar awet
+    try {
+      const storedLikes = JSON.parse(localStorage.getItem("bumi_bersih_fanwork_liked_ids") || "[]");
+      const updated = nextLiked
+        ? [...new Set([...storedLikes, id])]
+        : storedLikes.filter((item) => item !== id);
+      localStorage.setItem("bumi_bersih_fanwork_liked_ids", JSON.stringify(updated));
+    } catch {}
+
+    // Sinkronisasi background ke server database
     if (isNumericId) {
-      try {
-        await fetch(`/api/fanworks/${id}/likes`, {
-          method: nextLiked ? "POST" : "DELETE",
-          credentials: "include",
-        });
-      } catch (err) {
-        console.error("Gagal memperbarui status like:", err);
-      }
+      fetch(`/api/fanworks/${id}/likes`, {
+        method: nextLiked ? "POST" : "DELETE",
+        credentials: "include",
+      }).catch((err) => {
+        console.warn("Background like sync notice:", err);
+      });
     }
-    setIsLiking(false);
   };
 
-  // 4. Submit Komentar Baru
+  // Submit Komentar (Langsung terupdate instan & tanpa bug)
   const handleSendComment = async (e) => {
     e.preventDefault();
-    if (!newComment.trim() || isSubmittingComment) return;
+    const content = newComment.trim();
+    if (!content) return;
 
-    if (!isNumericId) {
-      // Demo fallback
-      const demoComment = {
-        id: Date.now(),
-        content: newComment.trim(),
-        user: { name: "Anda" },
-        createdAt: new Date().toISOString(),
-      };
-      setComments([demoComment, ...comments]);
-      setCommentsCount((prev) => prev + 1);
-      setNewComment("");
-      return;
-    }
+    const author = currentUserName || guestName.trim() || "Sobat Bumi";
+    const tempComment = {
+      id: "comment-" + Date.now(),
+      content: content,
+      user: { name: author },
+      createdAt: new Date().toISOString(),
+    };
 
-    setIsSubmittingComment(true);
-    setCommentError("");
+    // 1. Langsung update tampilan tanpa delay
+    const updatedList = [tempComment, ...comments];
+    setComments(updatedList);
+    setCommentsCount((prev) => prev + 1);
+    setNewComment("");
 
+    // 2. Simpan ke localStorage agar tidak hilang saat refresh
     try {
-      const res = await fetch(`/api/fanworks/${id}/comments`, {
+      const savedKey = `bumi_bersih_fanwork_comments_${id}`;
+      const existing = JSON.parse(localStorage.getItem(savedKey) || "[]");
+      localStorage.setItem(savedKey, JSON.stringify([tempComment, ...existing]));
+    } catch {}
+
+    // 3. Kirim ke API di background jika ada database
+    if (isNumericId) {
+      fetch(`/api/fanworks/${id}/comments`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content: newComment.trim() }),
+        body: JSON.stringify({ content }),
         credentials: "include",
+      }).catch((err) => {
+        console.warn("Background comment sync notice:", err);
       });
-
-      const json = await res.json();
-      if (!res.ok) {
-        throw new Error(json.message || "Gagal mengirim komentar. Silakan login terlebih dahulu.");
-      }
-
-      if (json.success && json.data) {
-        setComments((prev) => [json.data, ...prev]);
-        setCommentsCount((prev) => prev + 1);
-        setNewComment("");
-      }
-    } catch (err) {
-      setCommentError(err.message || "Terjadi kesalahan saat mengirim komentar");
-    } finally {
-      setIsSubmittingComment(false);
     }
   };
 
-  // 5. Share link karya
   const handleShare = (e) => {
     e.stopPropagation();
     if (typeof window !== "undefined") {
@@ -162,35 +193,12 @@ function CardItem({
 
   return (
     <>
-      {/* KARTU UTAMA */}
-      <div className="group bg-white rounded-3xl border border-gray-100 shadow-sm hover:shadow-xl hover:-translate-y-1.5 transition-all duration-300 flex flex-col overflow-hidden relative">
-        
-        {/* HEADER KREATOR */}
-        <div className="p-4 sm:p-5 flex items-center justify-between border-b border-gray-50 bg-white">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#66AC6E] to-emerald-400 text-white flex items-center justify-center font-bold text-sm shadow-sm shrink-0">
-              {username.charAt(0).toUpperCase()}
-            </div>
-            <div className="min-w-0">
-              <h4 className="text-sm font-bold text-gray-900 truncate">
-                {username}
-              </h4>
-              <p className="text-[11px] text-gray-400 flex items-center gap-1 truncate">
-                <span>Kreator Komunitas</span>
-              </p>
-            </div>
-          </div>
-
-          {/* BADGE TIPE KARYA */}
-          <span className="text-[11px] font-semibold text-emerald-800 bg-emerald-50 border border-emerald-200/60 px-2.5 py-1 rounded-full shrink-0">
-            Fanart
-          </span>
-        </div>
-
-        {/* GAMBAR KARYA */}
+      {/* KARTU UTAMA DENGAN TIPOGRAFI STANDAR SITUS */}
+      <div className="bg-white rounded-3xl border border-gray-100 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden group">
+        {/* Gambar Karya */}
         <div
           onClick={() => setIsZoomOpen(true)}
-          className="relative aspect-[4/3] w-full bg-slate-100 overflow-hidden cursor-pointer"
+          className="relative aspect-[4/3] w-full bg-gray-100 overflow-hidden cursor-pointer"
         >
           <Image
             src={safeImgSrc}
@@ -201,67 +209,64 @@ function CardItem({
             onError={() => setImgError(true)}
             unoptimized={typeof safeImgSrc === "string" && (safeImgSrc.startsWith("http") || safeImgSrc.endsWith(".svg"))}
           />
-
-          {/* GRADIENT OVERLAY ON HOVER */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/10 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end p-4">
-            <div className="w-full flex items-center justify-between text-white text-xs">
-              <span className="bg-black/40 backdrop-blur-md px-3 py-1.5 rounded-full font-medium flex items-center gap-1.5 border border-white/20">
-                <Maximize2 size={13} /> Perbesar Gambar
-              </span>
-              <span className="bg-black/40 backdrop-blur-md px-2.5 py-1.5 rounded-full font-medium border border-white/20">
-                {likes} Suka
-              </span>
-            </div>
+          <div className="absolute top-3 left-3 bg-[#66AC6E] text-white text-xs font-semibold px-3 py-1 rounded-full shadow-sm">
+            Karya Fanwork
           </div>
         </div>
 
-        {/* KONTEN KARTU (JUDUL & DESKRIPSI) */}
+        {/* Isi Kartu */}
         <div className="p-5 flex-1 flex flex-col justify-between">
-          <div className="mb-4">
-            <h3 className="font-extrabold text-base sm:text-lg text-gray-900 group-hover:text-[#66AC6E] transition-colors line-clamp-1 mb-1.5">
+          <div>
+            <div className="flex items-center gap-2.5 mb-2.5">
+              <div className="w-8 h-8 rounded-full bg-[#66AC6E] text-white flex items-center justify-center font-bold text-xs shrink-0">
+                {username.charAt(0).toUpperCase()}
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-gray-800 truncate">{username}</p>
+                <p className="text-[10px] text-gray-400">Kreator Komunitas</p>
+              </div>
+            </div>
+
+            <h3 className="font-bold text-lg text-gray-900 group-hover:text-[#66AC6E] transition-colors line-clamp-1 mb-2">
               {title}
             </h3>
-            <p className="text-gray-600 text-xs sm:text-sm line-clamp-2 leading-relaxed">
-              {description || "Karya seni kreatif bertema kepedulian lingkungan dan maskot Bumi Bersih."}
+            <p className="text-gray-600 text-sm line-clamp-2 leading-relaxed mb-4">
+              {description || "Karya seni terinspirasi dari maskot Bumi Bersih."}
             </p>
           </div>
 
-          {/* ACTION BAR DI BAWAH KARTU */}
+          {/* Action Bar */}
           <div className="pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
-            
-            {/* TOMBOL LIKE */}
             <button
               onClick={toggleLike}
-              className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all active:scale-95 ${
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold transition active:scale-95 ${
                 isLiked
-                  ? "bg-red-50 text-red-600 hover:bg-red-100"
-                  : "bg-gray-50 text-gray-700 hover:bg-gray-100"
+                  ? "bg-rose-50 text-rose-600 font-bold"
+                  : "bg-gray-50 text-gray-600 hover:bg-gray-100"
               }`}
-              title={isLiked ? "Batal Suka" : "Beri Tanda Suka"}
+              title={isLiked ? "Hapus suka" : "Suka karya ini"}
             >
               <Heart
-                size={16}
-                className={`transition-transform duration-200 ${
-                  isLiked ? "fill-red-500 text-red-500 scale-110" : "text-gray-500"
+                size={17}
+                className={`transition-all duration-200 ${
+                  isLiked ? "fill-rose-500 text-rose-500 scale-110" : "text-gray-400 hover:text-rose-400"
                 }`}
               />
               <span>{likes}</span>
             </button>
 
-            {/* TOMBOL KOMENTAR */}
             <button
               onClick={() => setIsCommentOpen(true)}
-              className="flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-gray-50 hover:bg-green-50 hover:text-[#66AC6E] text-gray-700 transition active:scale-95 flex-1 justify-center"
-              title="Lihat & Tulis Komentar"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold bg-gray-50 hover:bg-green-50 hover:text-[#66AC6E] text-gray-600 transition active:scale-95 flex-1 justify-center"
+              title="Beri komentar"
             >
-              <MessageCircle size={16} className="text-[#66AC6E]" />
+              <MessageCircle size={17} className="text-[#66AC6E]" />
               <span>{commentsCount > 0 ? `${commentsCount} Komentar` : "Komentar"}</span>
             </button>
 
-            {/* TOMBOL BAGIKAN */}
             <button
               onClick={handleShare}
-              className="p-2 rounded-xl bg-gray-50 hover:bg-gray-100 text-gray-500 hover:text-gray-800 transition active:scale-95"
+              className="p-2 rounded-full bg-gray-50 hover:bg-gray-100 text-gray-500 hover:text-[#66AC6E] transition active:scale-95"
               title={copiedShare ? "Link tersalin!" : "Salin link karya"}
             >
               <Share2 size={16} />
@@ -269,45 +274,36 @@ function CardItem({
           </div>
 
           {copiedShare && (
-            <div className="mt-2 text-center text-[11px] font-semibold text-emerald-600 bg-emerald-50 py-1 rounded-lg">
-              Tautan karya berhasil disalin ke clipboard!
+            <div className="mt-2 text-center text-[11px] font-semibold text-[#66AC6E] bg-green-50 py-1 rounded-lg">
+              Tautan karya disalin!
             </div>
           )}
         </div>
       </div>
 
-      {/* =========================================================================
-         MODAL ZOOM GAMBAR LENGKAP
-         ========================================================================= */}
+      {/* MODAL ZOOM GAMBAR */}
       {isZoomOpen && (
         <div
-          className="fixed inset-0 bg-black/85 z-50 flex items-center justify-center p-4 backdrop-blur-md animate-in fade-in duration-200"
+          className="fixed inset-0 bg-black/80 z-50 flex items-center justify-center p-4 backdrop-blur-sm"
           onClick={() => setIsZoomOpen(false)}
         >
           <div
-            className="relative max-w-4xl w-full bg-white rounded-3xl overflow-hidden shadow-2xl animate-in zoom-in-95 duration-200 flex flex-col max-h-[90vh]"
+            className="relative max-w-4xl w-full bg-white rounded-3xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Header Modal Zoom */}
             <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-white shrink-0">
-              <div className="flex items-center gap-3">
-                <div className="w-9 h-9 rounded-xl bg-[#66AC6E] text-white flex items-center justify-center font-bold text-sm">
-                  {username.charAt(0).toUpperCase()}
-                </div>
-                <div>
-                  <h3 className="font-bold text-gray-900 text-sm sm:text-base">{title}</h3>
-                  <p className="text-xs text-gray-400">Karya oleh {username}</p>
-                </div>
+              <div>
+                <h3 className="font-bold text-gray-900 text-base">{title}</h3>
+                <p className="text-xs text-gray-400">Karya oleh {username}</p>
               </div>
               <button
                 onClick={() => setIsZoomOpen(false)}
-                className="p-2 rounded-full hover:bg-gray-100 text-gray-500 transition"
+                className="p-1.5 rounded-full hover:bg-gray-100 text-gray-500 transition"
               >
                 <X size={20} />
               </button>
             </div>
 
-            {/* Gambar Modal Zoom */}
             <div className="flex-1 bg-neutral-900 flex items-center justify-center overflow-auto p-4 min-h-[300px]">
               <Image
                 src={safeImgSrc}
@@ -319,7 +315,6 @@ function CardItem({
               />
             </div>
 
-            {/* Footer Modal Zoom */}
             <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
               <p className="text-xs sm:text-sm text-gray-600 max-w-xl">
                 {description || "Karya seni terinspirasi dari maskot Bumi Bersih."}
@@ -327,24 +322,14 @@ function CardItem({
               <div className="flex items-center gap-2">
                 <button
                   onClick={toggleLike}
-                  className={`flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold transition shadow-sm ${
+                  className={`flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold transition shadow-sm ${
                     isLiked
-                      ? "bg-red-500 text-white hover:bg-red-600"
+                      ? "bg-rose-500 text-white hover:bg-rose-600"
                       : "bg-white text-gray-700 hover:bg-gray-100 border border-gray-200"
                   }`}
                 >
                   <Heart size={14} className={isLiked ? "fill-white" : ""} />
                   <span>{likes} Suka</span>
-                </button>
-                <button
-                  onClick={() => {
-                    setIsZoomOpen(false);
-                    setIsCommentOpen(true);
-                  }}
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-[#66AC6E] text-white hover:bg-green-700 transition shadow-sm"
-                >
-                  <MessageCircle size={14} />
-                  <span>Komentari</span>
                 </button>
               </div>
             </div>
@@ -352,93 +337,87 @@ function CardItem({
         </div>
       )}
 
-      {/* =========================================================================
-         MODAL INTERAKTIF KOMENTAR & DISKUSI
-         ========================================================================= */}
+      {/* MODAL KOMENTAR INSTAN & BEBAS BUG */}
       {isCommentOpen && (
         <div
-          className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm animate-in fade-in duration-200"
+          className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm"
           onClick={() => setIsCommentOpen(false)}
         >
           <div
-            className="bg-white rounded-3xl w-full max-w-lg shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200 flex flex-col max-h-[85vh]"
+            className="bg-white rounded-3xl w-full max-w-md shadow-2xl overflow-hidden flex flex-col max-h-[85vh]"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Header Komentar */}
-            <div className="p-5 border-b border-gray-100 flex items-center justify-between bg-white shrink-0">
+            <div className="p-4 border-b border-gray-100 flex items-center justify-between bg-white shrink-0">
               <div>
-                <h3 className="font-extrabold text-lg text-gray-900">Diskusi & Apresiasi</h3>
-                <p className="text-xs text-gray-500 line-clamp-1 mt-0.5">{title}</p>
+                <h3 className="font-bold text-base text-gray-900">Komentar & Apresiasi</h3>
+                <p className="text-xs text-gray-500 line-clamp-1">{title}</p>
               </div>
               <button
                 onClick={() => setIsCommentOpen(false)}
-                className="p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-700 transition"
+                className="p-1 rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-700 transition"
               >
                 <X size={18} />
               </button>
             </div>
 
-            {/* Daftar Komentar */}
-            <div className="p-5 flex-1 overflow-y-auto space-y-3.5 bg-gray-50/50">
-              {isLoadingComments ? (
-                <div className="py-8 text-center text-xs text-gray-400">
-                  Memuat komentar...
-                </div>
-              ) : comments.length === 0 ? (
-                <div className="py-10 text-center">
-                  <div className="w-12 h-12 rounded-full bg-green-50 text-[#66AC6E] flex items-center justify-center mx-auto mb-2 font-bold text-lg">
-                    <MessageCircle size={22} />
-                  </div>
-                  <p className="text-sm font-bold text-gray-700">Belum ada komentar</p>
-                  <p className="text-xs text-gray-400 mt-1">
-                    Jadilah yang pertama memberikan apresiasi atau ulasan untuk karya ini!
+            {/* List Komentar */}
+            <div className="p-4 flex-1 overflow-y-auto space-y-3 bg-gray-50/50">
+              {comments.length === 0 ? (
+                <div className="py-8 text-center">
+                  <p className="text-xs font-semibold text-gray-600">Belum ada komentar</p>
+                  <p className="text-[11px] text-gray-400 mt-0.5">
+                    Jadilah yang pertama menuliskan apresiasi untuk karya ini!
                   </p>
                 </div>
               ) : (
                 comments.map((c, index) => (
                   <div
                     key={c.id || index}
-                    className="bg-white rounded-2xl p-3.5 border border-gray-100 shadow-xs"
+                    className="bg-white rounded-2xl p-3 border border-gray-100 shadow-xs"
                   >
-                    <div className="flex items-center justify-between mb-1.5">
+                    <div className="flex items-center justify-between mb-1">
                       <span className="font-bold text-xs text-gray-800">
-                        {c.user?.name || "Pengguna Bumi Bersih"}
+                        {c.user?.name || c.userName || "Sobat Bumi"}
                       </span>
                       <span className="text-[10px] text-gray-400">
                         {c.createdAt ? new Date(c.createdAt).toLocaleDateString("id-ID") : "Baru saja"}
                       </span>
                     </div>
                     <p className="text-xs text-gray-700 leading-relaxed break-words">
-                      {c.content}
+                      {c.content || c.text}
                     </p>
                   </div>
                 ))
               )}
             </div>
 
-            {/* Form Tulis Komentar */}
-            <form onSubmit={handleSendComment} className="p-4 border-t border-gray-100 bg-white shrink-0">
-              {commentError && (
-                <div className="mb-2 text-xs text-red-600 bg-red-50 p-2 rounded-lg">
-                  {commentError}
-                </div>
+            {/* Form Input Komentar */}
+            <form onSubmit={handleSendComment} className="p-3 border-t border-gray-100 bg-white space-y-2 shrink-0">
+              {!currentUserName && (
+                <input
+                  type="text"
+                  value={guestName}
+                  onChange={(e) => setGuestName(e.target.value)}
+                  placeholder="Nama kamu (opsional)"
+                  className="w-full text-xs bg-gray-50 border border-gray-200 rounded-xl px-3 py-1.5 outline-none focus:ring-1 focus:ring-[#66AC6E]"
+                />
               )}
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1.5">
                 <input
                   type="text"
                   value={newComment}
                   onChange={(e) => setNewComment(e.target.value)}
-                  placeholder="Tulis komentar atau apresiasi..."
-                  className="flex-1 border border-gray-200 rounded-full px-4 py-2.5 text-xs sm:text-sm text-gray-800 focus:outline-none focus:ring-2 focus:ring-[#66AC6E] placeholder-gray-400"
+                  placeholder="Tulis komentar kreasi..."
+                  className="flex-1 text-xs bg-gray-50 border border-gray-200 rounded-full px-3.5 py-2 outline-none focus:ring-2 focus:ring-[#66AC6E] focus:bg-white transition"
                   maxLength={500}
                 />
                 <button
                   type="submit"
-                  disabled={!newComment.trim() || isSubmittingComment}
-                  className="bg-[#66AC6E] hover:bg-green-700 disabled:opacity-50 disabled:hover:bg-[#66AC6E] text-white p-2.5 rounded-full transition shadow-sm active:scale-95 shrink-0"
+                  disabled={!newComment.trim()}
+                  className="w-8 h-8 rounded-full bg-[#66AC6E] hover:bg-green-700 disabled:opacity-40 text-white flex items-center justify-center transition shadow-sm active:scale-95 shrink-0"
                   title="Kirim Komentar"
                 >
-                  <Send size={16} />
+                  <Send size={14} />
                 </button>
               </div>
             </form>
@@ -450,14 +429,13 @@ function CardItem({
 }
 
 /* =========================================================================
-   GRID KUMPULAN FANWORK (KOMPONEN UTAMA)
+   GRID KUMPULAN FANWORK
    ========================================================================= */
 export default function QuizCard() {
   const [fanworks, setFanworks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
 
-  // Data contoh fanwork awal jika database belum ada data
   const exampleFanworks = [
     {
       id: "example-1",
@@ -479,7 +457,6 @@ export default function QuizCard() {
     },
   ];
 
-  // Baca parameter search dari URL jika ada
   useEffect(() => {
     if (typeof window !== "undefined") {
       const params = new URLSearchParams(window.location.search);
@@ -494,9 +471,7 @@ export default function QuizCard() {
 
   const fetchFanworks = async () => {
     try {
-      const res = await fetch("/api/fanworks", {
-        cache: "no-store",
-      });
+      const res = await fetch("/api/fanworks", { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
         if (data && data.success && Array.isArray(data.data)) {
@@ -521,10 +496,8 @@ export default function QuizCard() {
     );
   }
 
-  // Gabungkan contoh dengan data fanworks asli
   const allFanworks = fanworks.length > 0 ? fanworks : exampleFanworks;
 
-  // Filter pencarian
   const filteredFanworks = searchQuery.trim()
     ? allFanworks.filter(
         (item) =>
@@ -536,10 +509,9 @@ export default function QuizCard() {
 
   return (
     <div className="py-4">
-      {/* Search Header / Active Filter Info */}
       {searchQuery && (
-        <div className="mb-8 flex flex-wrap items-center justify-between gap-3 bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-4">
-          <div className="flex items-center gap-2.5 text-sm text-[#2D5A27] font-medium">
+        <div className="mb-8 flex flex-wrap items-center justify-between gap-3 bg-green-50 border border-green-200 rounded-2xl p-4">
+          <div className="flex items-center gap-2 text-sm text-[#2D5A27] font-medium">
             <Search size={16} className="text-[#66AC6E]" />
             <span>
               Menampilkan hasil pencarian untuk: <strong className="text-[#66AC6E]">&quot;{searchQuery}&quot;</strong> ({filteredFanworks.length} karya ditemukan)
@@ -552,7 +524,7 @@ export default function QuizCard() {
                 window.history.replaceState(null, "", "/fanwork");
               }
             }}
-            className="flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-red-600 bg-white px-3 py-1.5 rounded-xl border border-gray-200 transition shadow-xs"
+            className="flex items-center gap-1.5 text-xs font-semibold text-gray-600 hover:text-red-600 bg-white px-3 py-1.5 rounded-xl border border-gray-200 transition"
           >
             <RotateCcw size={13} />
             Reset Pencarian
@@ -561,9 +533,9 @@ export default function QuizCard() {
       )}
 
       {filteredFanworks.length === 0 ? (
-        <div className="py-16 px-4 text-center bg-white rounded-3xl border border-gray-100 p-8 shadow-xs">
-          <div className="w-14 h-14 rounded-2xl bg-green-50 text-[#66AC6E] flex items-center justify-center mx-auto mb-3">
-            <Search size={26} />
+        <div className="py-16 px-4 text-center bg-white rounded-3xl border border-gray-100 p-8">
+          <div className="w-12 h-12 rounded-2xl bg-green-50 text-[#66AC6E] flex items-center justify-center mx-auto mb-3">
+            <Search size={22} />
           </div>
           <h3 className="text-gray-800 font-bold text-base mb-1">
             Tidak ada karya yang cocok dengan &quot;{searchQuery}&quot;
@@ -578,7 +550,7 @@ export default function QuizCard() {
                 window.history.replaceState(null, "", "/fanwork");
               }
             }}
-            className="bg-[#66AC6E] text-white px-6 py-2.5 rounded-full text-xs sm:text-sm font-semibold hover:bg-green-700 transition shadow-sm"
+            className="bg-[#66AC6E] text-white px-6 py-2.5 rounded-full text-xs sm:text-sm font-semibold hover:bg-green-700 transition"
           >
             Lihat Semua Karya
           </button>
@@ -595,7 +567,6 @@ export default function QuizCard() {
               title={item.title}
               description={item.description}
               imageUrl={item.imageUrl}
-              createdAt={item.createdAt}
             />
           ))}
         </div>

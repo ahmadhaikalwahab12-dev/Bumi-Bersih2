@@ -28,89 +28,87 @@ export default function Fanwork() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50/50">
+    <div className="min-h-screen bg-white">
       {/* HERO SECTION */}
-      <section id="fanwork" className="pt-24 sm:pt-28 pb-8 px-4">
+      <section id="fanwork" className="pt-28 pb-12 px-4">
         <div className="max-w-5xl mx-auto">
-          <div className="bg-gradient-to-br from-[#66AC6E] to-[#4A8F53] rounded-3xl shadow-xl p-6 sm:p-10 md:p-12 text-white relative overflow-hidden">
-            <div className="absolute -right-10 -bottom-10 w-60 h-60 bg-white/10 rounded-full blur-2xl pointer-events-none" />
-            
+          <div className="bg-[#66AC6E] rounded-3xl shadow-xl p-8 md:p-12 text-white">
             <div className="flex justify-between items-start mb-6">
-              <div>
-                <span className="inline-block bg-white/20 backdrop-blur-md px-3.5 py-1 rounded-full text-xs font-semibold mb-3 border border-white/25">
-                  Galeri Kreatif Komunitas
-                </span>
-                <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold leading-tight">
-                  Fan<span className="text-[#E3B214]">work</span> Bumi Bersih
-                </h1>
-              </div>
-              <div className="flex items-center space-x-2 shrink-0">
-                <span className="w-3.5 h-3.5 bg-white rounded-full"></span>
-                <span className="w-3.5 h-3.5 bg-[#E3B214] rounded-full"></span>
+              <h1 className="text-3xl md:text-5xl font-bold leading-tight">
+                Fan<span className="text-[#E3B214]">work</span>
+              </h1>
+              <div className="flex items-end space-x-2">
+                <span className="w-4 h-4 bg-white rounded-full"></span>
+                <span className="w-4 h-4 bg-[#E3B214] rounded-full"></span>
               </div>
             </div>
 
-            <p className="text-base sm:text-lg leading-relaxed mb-4 font-semibold text-yellow-100">
-              Sampaikan Pesan Peduli Bumi Lewat Sentuhan Karya Seni & Kreativitas!
+            <p className="text-lg leading-relaxed mb-4">
+              Hobi menggambar dan membuat kerajinan lainnya?
             </p>
 
-            <p className="text-sm sm:text-base leading-relaxed text-white/95 max-w-3xl">
-              Halaman <strong>Fanwork</strong> adalah ruang pameran karya seni komunitas Bumi Bersih. Di sini, kamu bisa membagikan ilustrasi, komik pendek, poster lingkungan, maupun kerajinan bertema maskot <strong>Fora dan Fana</strong>. Mari menginspirasi masyarakat agar lebih peduli kebersihan dan kelestarian alam melalui karya visual yang menarik!
+            <p className="text-lg leading-relaxed mb-4">
+              Ayo ekspresikan kreativitas serta dukunganmu terhadap website Bumi Bersih dengan membuat sebuah karya yang terinspirasi dari maskot kami,
+              yaitu Fora dan Fana! Tunjukkan imajinasimu melalui gambar, ilustrasi, atau kerajinan unik lainnya,
+              dan jadilah bagian dari gerakan untuk menjaga bumi tetap bersih dan lestari.
+            </p>
+
+            <p className="text-lg leading-relaxed font-bold mb-2">
+              Apa Itu Fanwork Bumi Bersih?
+            </p>
+
+            <p className="text-lg leading-relaxed">
+              Ruang pameran karya seni komunitas Bumi Bersih untuk berbagi ilustrasi, poster lingkungan, komik, atau kerajinan daur ulang bertema maskot Fora dan Fana guna menginspirasi masyarakat peduli kelestarian alam.
             </p>
           </div>
         </div>
       </section>
 
-      {/* TENTANG HALAMAN FANWORK (PANDUAN & KEJELASAN PAGE - Requirement 7) */}
-      <section className="py-6 px-4">
+      {/* TENTANG HALAMAN FANWORK (PANDUAN & KEJELASAN PAGE) */}
+      <section className="pb-12 px-4">
         <div className="max-w-5xl mx-auto">
-          <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-gray-200/80">
-            <div className="flex items-center gap-2 mb-6">
-              <span className="w-8 h-8 rounded-xl bg-green-100 text-[#66AC6E] flex items-center justify-center font-bold">
-                <HelpCircle size={18} />
-              </span>
-              <h2 className="text-xl sm:text-2xl font-bold text-gray-800">
-                Panduan & Maksud Halaman <span className="text-[#66AC6E]">Fanwork</span>
-              </h2>
-            </div>
+          <div className="border border-green-200 bg-green-50/40 rounded-3xl p-6 sm:p-8">
+            <h2 className="text-2xl md:text-3xl font-bold text-[#66AC6E] mb-6">
+              Panduan Komunitas <span className="text-[#E3B214]">Fanwork</span>
+            </h2>
 
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {/* Card 1 */}
-              <div className="bg-green-50/60 border border-green-100 rounded-2xl p-5 flex flex-col justify-between">
+              <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
                 <div>
-                  <h3 className="font-bold text-gray-900 text-base mb-1.5">1. Apa yang Bisa Diunggah?</h3>
-                  <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
-                    Ilustrasi digital, lukisan manual, poster kampanye lingkungan, komik edukasi, atau foto karya daur ulang maskot Fora & Fana.
+                  <h3 className="text-lg font-bold text-gray-800 mb-2">1. Apa yang Bisa Diunggah?</h3>
+                  <p className="text-sm text-gray-600 leading-relaxed">
+                    Ilustrasi digital, lukisan, poster kampanye lingkungan, komik edukasi, atau foto kerajinan bertema maskot Fora & Fana.
                   </p>
                 </div>
-                <div className="mt-4 pt-3 border-t border-green-200/60 text-[11px] font-semibold text-[#4A8F53]">
-                  Format: JPG, PNG, GIF, WEBP (Maks 20MB)
+                <div className="mt-4 pt-3 border-t border-gray-100 text-xs font-semibold text-[#66AC6E]">
+                  Format: JPG, PNG, WEBP (Maks 20MB)
                 </div>
               </div>
 
               {/* Card 2 */}
-              <div className="bg-yellow-50/60 border border-yellow-100 rounded-2xl p-5 flex flex-col justify-between">
+              <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
                 <div>
-                  <h3 className="font-bold text-gray-900 text-base mb-1.5">2. Apresiasi Komunitas</h3>
-                  <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+                  <h3 className="text-lg font-bold text-gray-800 mb-2">2. Apresiasi Komunitas</h3>
+                  <p className="text-sm text-gray-600 leading-relaxed">
                     Beri tanda suka (Like) pada karya yang kamu kagumi dan tuliskan komentar positif untuk menyemangati kreator lainnya.
                   </p>
                 </div>
-                <div className="mt-4 pt-3 border-t border-yellow-200/60 text-[11px] font-semibold text-amber-700">
-                  Tersimpan di menu &ldquo;Fanwork Liked&rdquo;
+                <div className="mt-4 pt-3 border-t border-gray-100 text-xs font-semibold text-[#E3B214]">
+                  Tersimpan di Fanwork Disukai
                 </div>
               </div>
 
               {/* Card 3 */}
-              <div className="bg-blue-50/60 border border-blue-100 rounded-2xl p-5 flex flex-col justify-between">
+              <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
                 <div>
-                  <h3 className="font-bold text-gray-900 text-base mb-1.5">3. Manajemen Karyamu</h3>
-                  <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
-                    Karya yang telah kamu publikasikan dapat dipantau, diedit, atau dikelola kapan saja lewat menu &ldquo;Kelola Fanwork&rdquo;.
+                  <h3 className="text-lg font-bold text-gray-800 mb-2">3. Manajemen Karyamu</h3>
+                  <p className="text-sm text-gray-600 leading-relaxed">
+                    Karya yang telah kamu publikasikan dapat dipantau atau dikelola kapan saja lewat menu Kelola Fanwork di akunmu.
                   </p>
                 </div>
-                <div className="mt-4 pt-3 border-t border-blue-200/60 text-[11px] font-semibold text-blue-700">
-                  Akses via Profil / Manage Fanwork
+                <div className="mt-4 pt-3 border-t border-gray-100 text-xs font-semibold text-[#66AC6E]">
+                  Akses via Profil / Kelola Fanwork
                 </div>
               </div>
             </div>
@@ -119,7 +117,7 @@ export default function Fanwork() {
       </section>
 
       {/* HERO BANNER & UPLOAD BUTTON */}
-      <section className="pb-8 px-4">
+      <section className="pb-12 px-4">
         <div className="max-w-5xl mx-auto">
           <div className="relative flex flex-col items-center justify-end h-[300px] sm:h-[400px] rounded-3xl overflow-hidden shadow-lg p-6 sm:p-10 text-center">
             <Image
@@ -131,17 +129,17 @@ export default function Fanwork() {
               priority
             />
             <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-            
+
             <div className="relative z-10 max-w-xl">
-              <h3 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-white mb-2">
+              <h3 className="text-2xl sm:text-3xl font-bold text-white mb-2">
                 Punya Karya Maskot atau Poster Lingkungan?
               </h3>
-              <p className="text-xs sm:text-sm text-gray-200 mb-5">
+              <p className="text-sm text-gray-200 mb-5 leading-relaxed">
                 Jangan simpan di galeri saja! Bagikan ke komunitas Bumi Bersih dan dapatkan apresiasi dari sesama pejuang lingkungan.
               </p>
               <button
                 onClick={handleUploadClick}
-                className="bg-[#E3B214] hover:bg-yellow-400 text-gray-900 font-extrabold py-3 px-8 sm:px-10 rounded-full transition-all hover:scale-105 shadow-xl active:scale-95 text-sm sm:text-base flex items-center gap-2 mx-auto"
+                className="bg-[#E3B214] hover:bg-yellow-400 text-white font-bold py-3 px-8 sm:px-10 rounded-full transition-all hover:scale-105 shadow-xl active:scale-95 text-sm sm:text-base inline-flex items-center gap-2 mx-auto"
               >
                 <Upload size={18} />
                 Upload Karyamu Sekarang!
@@ -154,15 +152,13 @@ export default function Fanwork() {
       {/* SECTION GALERI FANWORK KOMUNITAS */}
       <section className="pb-16 px-4">
         <div className="max-w-6xl mx-auto">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-3 border-b border-gray-200">
-            <div>
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">
-                Eksplorasi Karya <span className="text-[#66AC6E]">Sobat Bumi</span>
-              </h2>
-              <p className="text-gray-500 text-xs sm:text-sm mt-0.5">
-                Galeri seni dan kreasi inspiratif dari pejuang lingkungan Bumi Bersih di seluruh Indonesia
-              </p>
-            </div>
+          <div className="mb-8">
+            <h2 className="text-2xl md:text-3xl font-bold text-[#66AC6E] mb-2">
+              Karya <span className="text-[#E3B214]">Fanwork</span> Komunitas
+            </h2>
+            <p className="text-gray-600 text-base leading-relaxed">
+              Kumpulan ide dan kreativitas inspiratif seputar maskot Fora & Fana serta gerakan menjaga kebersihan bumi.
+            </p>
           </div>
 
           {/* GRID FANWORK */}

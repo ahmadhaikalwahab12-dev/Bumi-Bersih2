@@ -471,13 +471,16 @@ export default function RecycleCraftPage() {
   // FITUR LIKE (Interaktif, Realtime, Persisten)
   // ==========================================
   const handleLike = async (postId) => {
-    const isCurrentlyLiked = localLikedIds.includes(postId);
-    const newLikedStatus = !isCurrentlyLiked;
+    const targetPost = posts.find((p) => p.id === postId);
     const userIdKey = user?.uid || sessionUser?.id || "guest-user";
+    const isCurrentlyLiked =
+      localLikedIds.includes(postId) ||
+      (targetPost && targetPost.likes && userIdKey !== "guest-user" && targetPost.likes.includes(userIdKey));
+    const newLikedStatus = !isCurrentlyLiked;
 
     // Update local likes list
     const updatedLocalLikes = newLikedStatus
-      ? [...localLikedIds, postId]
+      ? [...new Set([...localLikedIds, postId])]
       : localLikedIds.filter((id) => id !== postId);
 
     setLocalLikedIds(updatedLocalLikes);
@@ -490,7 +493,7 @@ export default function RecycleCraftPage() {
       console.error(e);
     }
 
-    // Update post like count in state
+    // Update post like count in state langsung seketika
     setPosts((prev) =>
       prev.map((post) => {
         if (post.id !== postId) return post;
@@ -502,6 +505,9 @@ export default function RecycleCraftPage() {
           }
         } else {
           updatedLikesList = updatedLikesList.filter((uid) => uid !== userIdKey);
+          if (userIdKey === "guest-user" && updatedLikesList.length === currentLikes.length && updatedLikesList.length > 0) {
+            updatedLikesList = updatedLikesList.slice(0, -1);
+          }
         }
         return { ...post, likes: updatedLikesList };
       })
