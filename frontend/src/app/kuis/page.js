@@ -516,7 +516,7 @@ export default function KuisPage() {
   };
 
   const handleShare = () => {
-    const text = `Saya baru saja menyelesaikan Kuis Lingkungan Hidup di Bumi Bersih dengan skor ${score}/100! 🌍 Uji pemahamanmu juga yuk!`;
+    const text = `Saya baru saja menyelesaikan Kuis Lingkungan Hidup di Bumi Bersih dengan skor ${score}/100! Uji pemahamanmu juga yuk!`;
     if (navigator.clipboard) {
       navigator.clipboard.writeText(text);
       setCopied(true);
@@ -591,16 +591,13 @@ export default function KuisPage() {
   if (isSubmitted) {
     let badgeText = "Pejuang Lingkungan";
     let badgeColor = "bg-amber-100 text-amber-800 border-amber-300";
-    let iconHeader = "🌱";
 
     if (score >= 85) {
-      badgeText = "🏆 Duta Bumi Bersih (Master)";
+      badgeText = "Duta Bumi Bersih (Tinggi)";
       badgeColor = "bg-emerald-100 text-emerald-800 border-emerald-300";
-      iconHeader = "🌟";
     } else if (score >= 60) {
-      badgeText = "🌿 Eco Hero Handal (Menengah)";
+      badgeText = "Eco Hero Handal (Sedang)";
       badgeColor = "bg-green-100 text-green-800 border-green-300";
-      iconHeader = "🍃";
     }
 
     const filteredReview = activeQuestions.filter((q, idx) => {
@@ -615,8 +612,6 @@ export default function KuisPage() {
         <div className="max-w-3xl mx-auto">
           {/* CARD SKOR */}
           <div className="bg-white rounded-3xl shadow-xl border border-gray-100 p-6 sm:p-10 text-center mb-8 relative overflow-hidden">
-            <div className="text-5xl mb-3">{iconHeader}</div>
-            
             <span className={`inline-block px-4 py-1.5 rounded-full text-xs font-bold border mb-3 ${badgeColor}`}>
               {badgeText}
             </span>
@@ -727,7 +722,7 @@ export default function KuisPage() {
                     </div>
 
                     <div className="text-xs bg-white/80 p-3 rounded-xl text-gray-600 border border-gray-100">
-                      💡 <strong>Pembahasan:</strong> {q.explanation}
+                      <strong>Pembahasan:</strong> {q.explanation}
                     </div>
                   </div>
                 );
@@ -750,7 +745,7 @@ export default function KuisPage() {
           <div className="flex items-center justify-between gap-2 mb-3">
             <div className="flex items-center gap-2">
               <span className="w-8 h-8 rounded-xl bg-green-100 text-[#66AC6E] flex items-center justify-center font-bold text-xs">
-                🎯
+                {currentIdx + 1}
               </span>
               <div>
                 <h1 className="text-sm sm:text-base font-extrabold text-gray-800">

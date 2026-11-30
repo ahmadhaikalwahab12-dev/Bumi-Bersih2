@@ -92,6 +92,15 @@ export async function POST(req) {
       );
     }
 
+    // Validasi format file gambar
+    const allowedMimeTypes = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/jpg"];
+    if (!allowedMimeTypes.includes(image.type.toLowerCase())) {
+      return NextResponse.json(
+        { success: false, message: "Format gambar tidak didukung. Harap unggah format JPG, PNG, atau WEBP." },
+        { status: 400 }
+      );
+    }
+
     // Batasan upload maksimal 20 MB
     if (image.size > 20 * 1024 * 1024) {
       return NextResponse.json(
@@ -99,6 +108,10 @@ export async function POST(req) {
         { status: 400 }
       );
     }
+
+    // Sanitasi teks judul dan deskripsi
+    const cleanTitle = String(title).trim().slice(0, 150);
+    const cleanDesc = String(description).trim().slice(0, 1500);
 
     const buffer = Buffer.from(await image.arrayBuffer());
 
@@ -116,8 +129,8 @@ export async function POST(req) {
 
     const fanwork = await prisma.fanwork.create({
       data: {
-        title,
-        description,
+        title: cleanTitle,
+        description: cleanDesc,
         imageUrl: uploadResult.secure_url,
         imageSize: image.size,
         imageType: image.type,

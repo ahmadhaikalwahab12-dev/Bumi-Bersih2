@@ -13,7 +13,6 @@ const SITE_PAGES = [
     href: "/kuis",
     category: "Laman Edukasi & Kuis",
     keywords: ["kuis", "soal", "tanya", "jawab", "quiz", "game", "nilai", "skor", "lingkungan", "ujian"],
-    icon: "🎯",
     desc: "Uji wawasan lingkunganmu dengan 15 soal interaktif acak & berhadiah skor",
   },
   {
@@ -21,7 +20,6 @@ const SITE_PAGES = [
     href: "/what-to-do",
     category: "Laman Edukasi",
     keywords: ["what to do", "sampah", "buang sampah", "operasi semut", "pilah", "organik", "anorganik", "sosialisasi", "aksi"],
-    icon: "🌱",
     desc: "Panduan langkah nyata pemilahan sampah organik dan anorganik dari rumah",
   },
   {
@@ -29,7 +27,6 @@ const SITE_PAGES = [
     href: "/zero-waste-lifestyle",
     category: "Laman Edukasi",
     keywords: ["zero waste", "5r", "refuse", "reduce", "reuse", "recycle", "rot", "gaya hidup", "minim sampah", "plastik"],
-    icon: "♻️",
     desc: "Prinsip hidup ramah lingkungan melalui konsep 5R untuk mengurangi timbulan sampah",
   },
   {
@@ -37,7 +34,6 @@ const SITE_PAGES = [
     href: "/recycle-bay",
     category: "Laman Tutorial Video",
     keywords: ["recycle bay", "video", "tutorial", "diy", "youtube", "botol", "kardus", "tonton", "cara buat"],
-    icon: "🎥",
     desc: "Kumpulan video tutorial DIY kreasi kerajinan barang bekas langkah demi langkah",
   },
   {
@@ -45,7 +41,6 @@ const SITE_PAGES = [
     href: "/recycle-craft",
     category: "Laman Galeri Kerajinan",
     keywords: ["recycle craft", "kerajinan", "karya", "daur ulang", "galeri", "ide", "pot", "lampu", "organizer", "kain", "kreasi"],
-    icon: "🌿",
     desc: "Galeri ide kerajinan daur ulang autentik dari botol, kardus, kain, dan kaleng",
   },
   {
@@ -53,7 +48,6 @@ const SITE_PAGES = [
     href: "/fanwork",
     category: "Laman Seni & Komunitas",
     keywords: ["fanwork", "maskot", "fora", "fana", "seni", "gambar", "ilustrasi", "fanart", "upload karya", "komunitas"],
-    icon: "🎨",
     desc: "Wadah kreasi seni komunitas terinspirasi dari maskot Bumi Bersih",
   },
   {
@@ -61,7 +55,6 @@ const SITE_PAGES = [
     href: "/",
     category: "Laman Utama",
     keywords: ["home", "beranda", "bumi bersih", "utama", "depan", "awal"],
-    icon: "🏠",
     desc: "Halaman pengantar gerakan peduli lingkungan hidup Bumi Bersih",
   },
   {
@@ -69,7 +62,6 @@ const SITE_PAGES = [
     href: "/profile",
     category: "Akun Pengguna",
     keywords: ["profil", "profile", "akun", "biodata", "user", "saya", "edit profile"],
-    icon: "👤",
     desc: "Lihat dan ubah data akun serta riwayat aktivitas",
   },
   {
@@ -77,7 +69,6 @@ const SITE_PAGES = [
     href: "/my-crafts",
     category: "Akun Pengguna",
     keywords: ["karya saya", "my crafts", "kerajinan saya", "upload saya", "kelola karya"],
-    icon: "📁",
     desc: "Daftar kerajinan daur ulang yang telah kamu unggah ke Recycle Craft",
   },
   {
@@ -85,7 +76,6 @@ const SITE_PAGES = [
     href: "/manage-fanwork",
     category: "Akun Pengguna",
     keywords: ["manage fanwork", "kelola fanwork", "fanwork saya"],
-    icon: "🖼️",
     desc: "Kelola karya seni fanart maskot yang telah kamu publikasikan",
   },
   {
@@ -93,7 +83,6 @@ const SITE_PAGES = [
     href: "/fanwork-liked",
     category: "Akun Pengguna",
     keywords: ["fanwork liked", "disukai", "like", "favorit", "koleksi"],
-    icon: "❤️",
     desc: "Kumpulan karya seni fanwork yang telah kamu beri tanda suka",
   },
 ];
@@ -242,16 +231,15 @@ export default function Navbar() {
                   <Link href="/what-to-do" onClick={() => setIsDropdownOpen(false)} className="block px-4 py-2 hover:bg-green-50 hover:text-[#66AC6E] transition">What To Do</Link>
                   <Link href="/zero-waste-lifestyle" onClick={() => setIsDropdownOpen(false)} className="block px-4 py-2 hover:bg-green-50 hover:text-[#66AC6E] transition">Zero Waste Lifestyle</Link>
                   <Link href="/recycle-craft" onClick={() => setIsDropdownOpen(false)} className="block px-4 py-2 hover:bg-green-50 hover:text-[#66AC6E] transition">Recycle Craft</Link>
-                  <Link href="/kuis" onClick={() => setIsDropdownOpen(false)} className="block px-4 py-2 hover:bg-green-50 hover:text-[#66AC6E] transition font-bold text-emerald-600">🎯 Kuis Lingkungan</Link>
+                  <Link href="/kuis" onClick={() => setIsDropdownOpen(false)} className="block px-4 py-2 hover:bg-green-50 hover:text-[#66AC6E] transition font-bold text-emerald-700">Kuis Lingkungan</Link>
                 </div>
               )}
             </li>
             <Link href="/recycle-bay" className="text-white hover:text-white/80 transition">Recycle Bay</Link>
             <Link href="/fanwork" className="text-white hover:text-white/80 transition">Fanwork</Link>
             <Link href="/recycle-craft" className="text-white hover:text-white/80 transition">Recycle Craft</Link>
-            <Link href="/kuis" className="text-[#FDE047] hover:text-yellow-200 transition font-bold flex items-center gap-1">
-              <span>Kuis</span>
-              <span className="w-2 h-2 rounded-full bg-yellow-300 animate-ping" />
+            <Link href="/kuis" className="text-[#FDE047] hover:text-yellow-200 transition font-bold">
+              Kuis
             </Link>
           </ul>
 
@@ -303,7 +291,7 @@ export default function Navbar() {
                           }}
                           className="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-green-50 transition group"
                         >
-                          <span className="text-lg">{page.icon}</span>
+                          <div className="w-2 h-2 rounded-full bg-[#66AC6E] shrink-0" />
                           <div className="flex-1 min-w-0">
                             <p className="text-xs font-bold text-gray-800 group-hover:text-[#66AC6E] truncate">
                               {page.title}
@@ -450,7 +438,7 @@ export default function Navbar() {
                     }}
                     className="flex items-center gap-2.5 px-3 py-2 rounded-lg hover:bg-green-50 text-gray-800 text-xs font-semibold"
                   >
-                    <span>{page.icon}</span>
+                    <span className="w-1.5 h-1.5 rounded-full bg-[#66AC6E] shrink-0" />
                     <span>{page.title}</span>
                   </Link>
                 ))}
@@ -459,13 +447,13 @@ export default function Navbar() {
 
             {/* Navigation Links */}
             <div className="space-y-1 pt-1">
-              <Link href="/" onClick={() => setIsMenuOpen(false)} className="block px-4 py-2.5 text-white hover:bg-white/10 rounded-xl text-sm font-medium">🏠 Home</Link>
-              <Link href="/what-to-do" onClick={() => setIsMenuOpen(false)} className="block px-4 py-2.5 text-white hover:bg-white/10 rounded-xl text-sm font-medium">🌱 What To Do</Link>
-              <Link href="/zero-waste-lifestyle" onClick={() => setIsMenuOpen(false)} className="block px-4 py-2.5 text-white hover:bg-white/10 rounded-xl text-sm font-medium">♻️ Zero Waste Lifestyle</Link>
-              <Link href="/recycle-bay" onClick={() => setIsMenuOpen(false)} className="block px-4 py-2.5 text-white hover:bg-white/10 rounded-xl text-sm font-medium">🎥 Recycle Bay</Link>
-              <Link href="/recycle-craft" onClick={() => setIsMenuOpen(false)} className="block px-4 py-2.5 text-white hover:bg-white/10 rounded-xl text-sm font-medium">🌿 Recycle Craft</Link>
-              <Link href="/fanwork" onClick={() => setIsMenuOpen(false)} className="block px-4 py-2.5 text-white hover:bg-white/10 rounded-xl text-sm font-medium">🎨 Fanwork</Link>
-              <Link href="/kuis" onClick={() => setIsMenuOpen(false)} className="block px-4 py-2.5 bg-yellow-400 text-gray-900 rounded-xl text-sm font-bold shadow-md">🎯 Kuis Lingkungan (Mulai Kuis)</Link>
+              <Link href="/" onClick={() => setIsMenuOpen(false)} className="block px-4 py-2.5 text-white hover:bg-white/10 rounded-xl text-sm font-medium">Home</Link>
+              <Link href="/what-to-do" onClick={() => setIsMenuOpen(false)} className="block px-4 py-2.5 text-white hover:bg-white/10 rounded-xl text-sm font-medium">What To Do</Link>
+              <Link href="/zero-waste-lifestyle" onClick={() => setIsMenuOpen(false)} className="block px-4 py-2.5 text-white hover:bg-white/10 rounded-xl text-sm font-medium">Zero Waste Lifestyle</Link>
+              <Link href="/recycle-bay" onClick={() => setIsMenuOpen(false)} className="block px-4 py-2.5 text-white hover:bg-white/10 rounded-xl text-sm font-medium">Recycle Bay</Link>
+              <Link href="/recycle-craft" onClick={() => setIsMenuOpen(false)} className="block px-4 py-2.5 text-white hover:bg-white/10 rounded-xl text-sm font-medium">Recycle Craft</Link>
+              <Link href="/fanwork" onClick={() => setIsMenuOpen(false)} className="block px-4 py-2.5 text-white hover:bg-white/10 rounded-xl text-sm font-medium">Fanwork</Link>
+              <Link href="/kuis" onClick={() => setIsMenuOpen(false)} className="block px-4 py-2.5 bg-[#E3B214] text-white rounded-xl text-sm font-bold shadow-md">Kuis Lingkungan</Link>
             </div>
 
             {/* Mobile Auth Actions */}
@@ -480,15 +468,15 @@ export default function Navbar() {
                 </Link>
               ) : (
                 <div className="space-y-1">
-                  <Link href="/profile" onClick={() => setIsMenuOpen(false)} className="block px-4 py-2 text-white hover:bg-white/10 rounded-lg text-sm font-medium">👤 Profil Saya</Link>
-                  <Link href="/my-crafts" onClick={() => setIsMenuOpen(false)} className="block px-4 py-2 text-white hover:bg-white/10 rounded-lg text-sm font-medium">📁 Karya Saya</Link>
-                  <Link href="/manage-fanwork" onClick={() => setIsMenuOpen(false)} className="block px-4 py-2 text-white hover:bg-white/10 rounded-lg text-sm font-medium">🖼️ Kelola Fanwork</Link>
-                  <Link href="/fanwork-liked" onClick={() => setIsMenuOpen(false)} className="block px-4 py-2 text-white hover:bg-white/10 rounded-lg text-sm font-medium">❤️ Fanwork Disukai</Link>
+                  <Link href="/profile" onClick={() => setIsMenuOpen(false)} className="block px-4 py-2 text-white hover:bg-white/10 rounded-lg text-sm font-medium">Profil Saya</Link>
+                  <Link href="/my-crafts" onClick={() => setIsMenuOpen(false)} className="block px-4 py-2 text-white hover:bg-white/10 rounded-lg text-sm font-medium">Karya Saya</Link>
+                  <Link href="/manage-fanwork" onClick={() => setIsMenuOpen(false)} className="block px-4 py-2 text-white hover:bg-white/10 rounded-lg text-sm font-medium">Kelola Fanwork</Link>
+                  <Link href="/fanwork-liked" onClick={() => setIsMenuOpen(false)} className="block px-4 py-2 text-white hover:bg-white/10 rounded-lg text-sm font-medium">Fanwork Disukai</Link>
                   <button
                     onClick={() => { setIsMenuOpen(false); handleLogout(); }}
                     className="block w-full text-left px-4 py-2 text-red-200 hover:bg-white/10 rounded-lg text-sm font-medium"
                   >
-                    🚪 Sign Out
+                    Sign Out
                   </button>
                 </div>
               )}

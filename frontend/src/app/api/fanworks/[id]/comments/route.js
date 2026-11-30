@@ -55,15 +55,16 @@ export async function POST(req, { params }) {
     }
 
     const { content } = await req.json();
-    if (!content?.trim()) {
+    const cleanContent = typeof content === "string" ? content.trim().slice(0, 500) : "";
+    if (!cleanContent) {
       return NextResponse.json(
-        { success: false, message: "Komentar kosong" },
+        { success: false, message: "Komentar tidak boleh kosong" },
         { status: 400 }
       );
     }
 
     const comment = await prisma.comment.create({
-      data: { content: content.trim(), userId: user.id, fanworkId },
+      data: { content: cleanContent, userId: user.id, fanworkId },
       include: { user: { select: { id: true, name: true } } },
     });
 

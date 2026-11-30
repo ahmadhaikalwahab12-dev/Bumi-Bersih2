@@ -37,8 +37,8 @@ export default function Fanwork() {
             
             <div className="flex justify-between items-start mb-6">
               <div>
-                <span className="inline-flex items-center gap-1.5 bg-white/20 backdrop-blur-md px-3.5 py-1 rounded-full text-xs font-semibold mb-3 border border-white/25">
-                  <Palette size={14} className="text-[#E3B214]" /> Galeri Kreatif Komunitas
+                <span className="inline-block bg-white/20 backdrop-blur-md px-3.5 py-1 rounded-full text-xs font-semibold mb-3 border border-white/25">
+                  Galeri Kreatif Komunitas
                 </span>
                 <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold leading-tight">
                   Fan<span className="text-[#E3B214]">work</span> Bumi Bersih
@@ -218,7 +218,7 @@ export default function Fanwork() {
               href="/kuis"
               className="bg-emerald-700 text-white px-5 sm:px-7 py-2.5 rounded-full font-bold hover:bg-emerald-800 transition shadow-md text-xs sm:text-sm"
             >
-              🎯 Kuis Lingkungan
+              Kuis Lingkungan
             </Link>
           </div>
         </div>

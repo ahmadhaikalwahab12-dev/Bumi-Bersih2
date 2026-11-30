@@ -3,34 +3,71 @@ export const dynamic = "force-dynamic";
 
 import { v2 as cloudinary } from "cloudinary";
 import { NextResponse } from "next/server";
+import { getSessionUser } from "@/lib/session";
 
 cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME, // ✅ disamakan dgn route fanworks
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
   api_key: process.env.CLOUDINARY_API_KEY,
   api_secret: process.env.CLOUDINARY_API_SECRET,
 });
 
+const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/jpg"];
+const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20 MB
+
 export async function POST(req) {
   try {
+    // 1. Verifikasi Autentikasi Pengguna
+    const user = await getSessionUser();
+    if (!user) {
+      return NextResponse.json(
+        { error: "Unauthorized. Silakan login terlebih dahulu untuk mengunggah berkas." },
+        { status: 401 }
+      );
+    }
+
     const formData = await req.formData();
     const file = formData.get("file");
-    if (!file) return NextResponse.json({ error: "No file" }, { status: 400 });
+    if (!file || !(file instanceof File)) {
+      return NextResponse.json({ error: "File tidak ditemukan atau format tidak valid" }, { status: 400 });
+    }
+
+    // 2. Validasi Tipe File (Whitelisting Gambar)
+    if (!ALLOWED_MIME_TYPES.includes(file.type.toLowerCase())) {
+      return NextResponse.json(
+        { error: "Format file tidak diizinkan. Hanya file JPG, PNG, WEBP, atau GIF yang diperbolehkan." },
+        { status: 400 }
+      );
+    }
+
+    // 3. Validasi Ukuran File (Max 20 MB)
+    if (file.size > MAX_FILE_SIZE) {
+      return NextResponse.json(
+        { error: "Ukuran file melebihi batas maksimal 20 MB" },
+        { status: 400 }
+      );
+    }
 
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
     const result = await new Promise((resolve, reject) => {
       cloudinary.uploader
-        .upload_stream({ folder: "recycle-crafts" }, (error, result) => {
-          if (error) reject(error);
-          else resolve(result);
-        })
+        .upload_stream(
+          {
+            folder: "recycle-crafts",
+            resource_type: "image",
+          },
+          (error, result) => {
+            if (error) reject(error);
+            else resolve(result);
+          }
+        )
         .end(buffer);
     });
 
     return NextResponse.json({ url: result.secure_url });
   } catch (err) {
     console.error("UPLOAD CRAFT ERROR:", err);
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    return NextResponse.json({ error: "Gagal memproses unggahan file" }, { status: 500 });
   }
 }
