@@ -7,9 +7,9 @@ import { v2 as cloudinary } from "cloudinary";
 import { getSessionUser } from "@/lib/session";
 
 cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-  api_key: process.env.CLOUDINARY_API_KEY,
-  api_secret: process.env.CLOUDINARY_API_SECRET,
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME || process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "dy7l3kh9s",
+  api_key: process.env.CLOUDINARY_API_KEY || "9466959537995211",
+  api_secret: process.env.CLOUDINARY_API_SECRET || "6AN-csGoop24YEjyhu_hfpHsB-s",
 });
 
 /* =========================
@@ -50,7 +50,10 @@ export async function GET(req) {
 
     const fanworks = await prisma.fanwork.findMany({
       where: { isPublished: true },
-      include: { user: { select: { id: true, name: true } } },
+      include: {
+        user: { select: { id: true, name: true } },
+        _count: { select: { likes: true, comments: true } },
+      },
       orderBy: { createdAt: "desc" },
     });
 
@@ -72,7 +75,7 @@ export async function POST(req) {
     const user = await getSessionUser();
     if (!user) {
       return NextResponse.json(
-        { success: false, message: "Unauthorized" },
+        { success: false, message: "Sesi login tidak ditemukan. Silakan login kembali." },
         { status: 401 }
       );
     }
@@ -84,7 +87,15 @@ export async function POST(req) {
 
     if (!title || !description || !(image instanceof File)) {
       return NextResponse.json(
-        { success: false, message: "Data tidak lengkap" },
+        { success: false, message: "Data tidak lengkap. Judul, deskripsi, dan gambar wajib diisi." },
+        { status: 400 }
+      );
+    }
+
+    // Batasan upload maksimal 20 MB
+    if (image.size > 20 * 1024 * 1024) {
+      return NextResponse.json(
+        { success: false, message: "Ukuran file melebihi batas maksimal 20MB" },
         { status: 400 }
       );
     }
@@ -114,13 +125,17 @@ export async function POST(req) {
         status: "PUBLISHED",
         userId: user.id,
       },
+      include: {
+        user: { select: { id: true, name: true } },
+        _count: { select: { likes: true, comments: true } },
+      },
     });
 
     return NextResponse.json({ success: true, data: fanwork });
   } catch (error) {
     console.error("POST FANWORK ERROR:", error);
     return NextResponse.json(
-      { success: false, message: "Server error" },
+      { success: false, message: error.message || "Gagal mengunggah fanwork" },
       { status: 500 }
     );
   }

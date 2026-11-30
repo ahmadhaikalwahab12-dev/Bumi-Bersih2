@@ -362,6 +362,12 @@ export default function RecycleCraftPage() {
   const handleFileChange = (e) => {
     const file = e.target.files[0];
     if (!file) return;
+
+    if (file.size > 20 * 1024 * 1024) {
+      setUploadError("Ukuran file gambar maksimal 20MB!");
+      return;
+    }
+
     setUploadData((p) => ({
       ...p,
       file,
@@ -410,7 +416,8 @@ export default function RecycleCraftPage() {
         materials: uploadData.materials || "Bahan daur ulang pilihan",
         category: uploadData.category || "Lainnya",
         imageUrl: finalImageUrl,
-        authorId: user?.uid || sessionUser?.id || "guest",
+        authorId: user?.uid || (sessionUser?.id ? sessionUser.id.toString() : "guest"),
+        authorEmail: user?.email || sessionUser?.email || "",
         authorName: currentUserName,
         authorPhoto: user?.photoURL || sessionUser?.avatar || null,
         likes: [],
@@ -1131,7 +1138,7 @@ export default function RecycleCraftPage() {
                     Klik atau tarik gambar karya ke sini
                   </span>
                   <span className="text-[11px] text-gray-400">
-                    Mendukung JPG, PNG, WEBP
+                    Mendukung JPG, PNG, WEBP (Maksimal 20MB)
                   </span>
                 </div>
               )}

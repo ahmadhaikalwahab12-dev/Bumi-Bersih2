@@ -5,6 +5,7 @@ import Image from "next/image";
 
 /* CARD COMPONENT */
 function CardItem({
+  id,
   username = "User",
   likes: initialLikes = 0,
   title = "Karya Fanwork",
@@ -20,14 +21,49 @@ function CardItem({
 
   const [likes, setLikes] = useState(numLikes);
   const [isLiked, setIsLiked] = useState(false);
+  const [isLiking, setIsLiking] = useState(false);
   const [isCommentOpen, setIsCommentOpen] = useState(false);
   const [isZoomOpen, setIsZoomOpen] = useState(false);
   const [comment, setComment] = useState("");
   const [imgError, setImgError] = useState(false);
 
-  const toggleLike = () => {
-    setLikes(isLiked ? likes - 1 : likes + 1);
-    setIsLiked(!isLiked);
+  // Periksa status like awal dari server jika ID numerik
+  useEffect(() => {
+    if (typeof id === "number" || (!isNaN(Number(id)) && Number(id) > 0)) {
+      fetch(`/api/fanworks/${id}/likes`, { credentials: "include" })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((json) => {
+          if (json?.success && json.data) {
+            setIsLiked(!!json.data.isLiked);
+            if (typeof json.data.totalLikes === "number") {
+              setLikes(json.data.totalLikes);
+            }
+          }
+        })
+        .catch(() => {});
+    }
+  }, [id]);
+
+  const toggleLike = async () => {
+    if (isLiking) return;
+    setIsLiking(true);
+
+    const nextLiked = !isLiked;
+    setIsLiked(nextLiked);
+    setLikes((prev) => (nextLiked ? prev + 1 : Math.max(0, prev - 1)));
+
+    // Jika fanwork ada di database, kirim request ke API
+    if (typeof id === "number" || (!isNaN(Number(id)) && Number(id) > 0)) {
+      try {
+        await fetch(`/api/fanworks/${id}/likes`, {
+          method: nextLiked ? "POST" : "DELETE",
+          credentials: "include",
+        });
+      } catch (err) {
+        console.error("Gagal simpan like:", err);
+      }
+    }
+    setIsLiking(false);
   };
 
   // Safe image path
@@ -306,6 +342,7 @@ export default function QuizCard() {
           {filteredFanworks.map((item) => (
             <CardItem
               key={item.id}
+              id={item.id}
               username={item.user?.name || "User"}
               likes={item._count?.likes ?? item.likes ?? 0}
               title={item.title}

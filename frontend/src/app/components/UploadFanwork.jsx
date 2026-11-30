@@ -30,10 +30,10 @@ export default function UploadFanwork({ onClose, onSuccess }) {
       return;
     }
 
-    if (selectedFile.size > 12 * 1024 * 1024) {
+    if (selectedFile.size > 20 * 1024 * 1024) {
       setAlert({
         type: "error",
-        message: "Ukuran file maksimal 12MB",
+        message: "Ukuran file maksimal 20MB",
       });
       return;
     }

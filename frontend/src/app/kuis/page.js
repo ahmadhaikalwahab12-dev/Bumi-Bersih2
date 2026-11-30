@@ -21,11 +21,15 @@ import {
   UserPlus,
   Loader2,
   ShieldCheck,
+  Flame,
+  Trophy,
+  Zap,
 } from "lucide-react";
 import { auth } from "@/lib/firebase";
 import { onAuthStateChanged } from "firebase/auth";
 
-const quizQuestions = [
+// BANK 30 SOAL LINGKUNGAN HIDUP LENGKAP (Requirement 6: Bank soal variatif)
+const QUESTION_BANK = [
   {
     id: 1,
     question: "Jenis sampah yang memerlukan waktu paling lama (sekitar 400 - 500 tahun) untuk dapat terurai secara alami di alam adalah...",
@@ -35,7 +39,7 @@ const quizQuestions = [
       "Sampah botol dan kantong plastik",
       "Kertas koran bekas"
     ],
-    correctAnswer: 2, // Index 2: Sampah botol dan kantong plastik
+    correctAnswer: 2,
     explanation: "Plastik tersusun dari rantai polimer sintetis kimia yang sangat kuat dan tidak dapat dicerna oleh mikroorganisme pengurai tanah, sehingga membutuhkan waktu hingga ratusan tahun untuk terurai."
   },
   {
@@ -100,51 +104,51 @@ const quizQuestions = [
   },
   {
     id: 7,
-    question: "Proses biologis pengolahan sampah organik menjadi pupuk alami yang kaya nutrisi bagi kesuburan tanah disebut...",
+    question: "Proses biologi penguraian materi sisa makanan dan dedaunan menjadi pupuk penyubur tanaman yang kaya nutrisi disebut...",
     options: [
-      "Reboisasi",
+      "Distilasi Limbah",
       "Pengomposan (Composting)",
-      "Eutrofikasi",
-      "Pasteurisasi"
+      "Insinerasi Termal",
+      "Kristalisasi Anorganik"
     ],
     correctAnswer: 1,
-    explanation: "Pengomposan adalah proses penguraian bahan organik oleh mikroorganisme menjadi kompos, mengembalikan nutrisi penting ke dalam tanah tanpa pupuk kimia berbahaya."
+    explanation: "Pengomposan memanfaatkan bakteri pengurai tanah untuk mengolah sisa organik menjadi humus yang menyuburkan struktur tanah dan menahan kelembapan."
   },
   {
     id: 8,
-    question: "Mengapa kebiasaan membakar tumpukan sampah di pekarangan sangat berbahaya bagi kesehatan dan lingkungan?",
+    question: "Apa tujuan utama dari kegiatan gotong royong 'Operasi Semut' membersihkan sampah di lingkungan sekolah atau RT?",
     options: [
-      "Karena nyala apinya dapat mengurangi cadangan oksigen di atmosfer bumi",
-      "Karena menghasilkan asap beracun (seperti dioksin & karbon monoksida) yang memicu penyakit pernapasan dan polusi udara",
-      "Karena abu sisa pembakaran sampah dapat merusak aspal jalanan",
-      "Karena membakar sampah membuat tanah di sekitarnya menjadi terlalu dingin"
+      "Mencari barang antik peninggalan masa lalu",
+      "Menumbuhkan kekompakan sosial dan membiasakan budaya bersih bebas sampah",
+      "Menjual seluruh sampah demi keuntungan pribadi semata",
+      "Menggantikan seluruh tugas petugas kebersihan secara permanen"
     ],
     correctAnswer: 1,
-    explanation: "Pembakaran sampah terbuka menghasilkan gas berbahaya seperti dioksin dan furan yang karsinogenik (pemicu kanker), serta memperparah emisi gas rumah kaca."
+    explanation: "Operasi semut adalah aksi bersama bergerak memungut sampah kecil yang tercecer, menanamkan rasa memiliki dan tanggung jawab kolektif terhadap kebersihan lingkungan sekitar."
   },
   {
     id: 9,
-    question: "Apa fungsi utama dan manfaat keberadaan Bank Sampah di lingkungan masyarakat?",
+    question: "Mengapa kantong kresek plastik tipis sekali pakai sangat berbahaya bagi kelangsungan ekosistem perairan dan laut?",
     options: [
-      "Menimbun sampah sebanyak mungkin agar tidak terlihat oleh warga lain",
-      "Mengumpulkan, memilah sampah anorganik bernilai ekonomis, dan mengedukasi warga menabung melalui sampah",
-      "Menjual makanan dan minuman kemasan cepat saji untuk warga",
-      "Membakar sampah kering secara massal setiap akhir pekan"
+      "Karena plastik mudah larut menjadi garam laut",
+      "Karena sering dikira ubur-ubur oleh penyu dan hancur menjadi mikroplastik yang meracuni rantai makanan",
+      "Karena membuat air laut berubah menjadi air tawar",
+      "Karena mempercepat tumbuhnya terumbu karang"
     ],
     correctAnswer: 1,
-    explanation: "Bank Sampah mengajak masyarakat memilah sampah anorganik yang dapat didaur ulang, menukarnya dengan nilai tabungan uang, sekaligus mengurangi volume sampah yang dibawa ke TPA."
+    explanation: "Penyu dan mamalia laut kerap menelan kantong plastik karena mirip mangsanya. Plastik ini tidak bisa dicerna dan lama-kelamaan terpecah menjadi mikroplastik beracun."
   },
   {
     id: 10,
-    question: "Berapa lama rata-rata waktu yang dibutuhkan kertas biasa untuk terurai sempurna di tanah terbuka?",
+    question: "Pecahan botol kaca bening, toples selai, dan gelas kaca bekas merupakan contoh sampah yang...",
     options: [
-      "Sekitar 2 sampai 6 minggu",
-      "Sekitar 50 sampai 100 tahun",
-      "Sekitar 500 tahun",
-      "Kertas tidak dapat terurai selamanya"
+      "Dapat terurai sempurna oleh tanah dalam waktu 2 hari",
+      "Tidak bisa didaur ulang sama sekali",
+      "Dapat didaur ulang berulang kali tanpa kehilangan kualitas kemurniannya",
+      "Termasuk sampah organik basah"
     ],
-    correctAnswer: 0,
-    explanation: "Kertas berbahan dasar serat selulosa pohon alami yang mudah dicerna dan diuraikan oleh mikroorganisme tanah dalam waktu singkat (2-6 minggu) jika terkena kelembapan dan tanah."
+    correctAnswer: 2,
+    explanation: "Kaca adalah material 100% daur ulang yang dapat dilebur berulang kali tanpa mengalami penurunan kualitas struktural."
   },
   {
     id: 11,
@@ -156,7 +160,7 @@ const quizQuestions = [
       "Selalu meminta kantong plastik baru di kasir supermarket"
     ],
     correctAnswer: 0,
-    explanation: "Reuse berfokus pada penggunaan kembali wadah atau produk bekas untuk tujuan yang sama atau fungsi baru tanpa melalui peleburan pabrik ulang."
+    explanation: "Reuse berfokus pada penggunaan kembali wadah atau produk bekas untuk fungsi baru tanpa melalui peleburan pabrik ulang."
   },
   {
     id: 12,
@@ -168,7 +172,7 @@ const quizQuestions = [
       "Membakar seluruh perlengkapan rumah tangga yang sudah tua"
     ],
     correctAnswer: 1,
-    explanation: "Zero Waste adalah filosofi hidup yang mendorong siklus hidup produk yang berkelanjutan, meminimalkan limbah dengan cara menolak, mengurangi, memakai ulang, mendaur ulang, dan mengompos."
+    explanation: "Zero Waste adalah filosofi hidup yang mendorong siklus hidup produk yang berkelanjutan, meminimalkan limbah dengan cara 5R."
   },
   {
     id: 13,
@@ -180,11 +184,11 @@ const quizQuestions = [
       "Air suling murni"
     ],
     correctAnswer: 1,
-    explanation: "Air lindi (leachate) adalah cairan pekat beracun dari tumpukan sampah yang membusuk, mengandung logam berat dan mikroba patogen yang dapat meresap ke sumur warga jika TPA tidak memiliki filter geomembran."
+    explanation: "Air lindi (leachate) adalah cairan pekat beracun dari tumpukan sampah membusuk yang mengandung logam berat dan mikroba patogen."
   },
   {
     id: 14,
-    question: "Apa kepanjangan dari akronim 'TPA' dalam sistem tata kelola sampah di Indonesia?",
+    question: "Apa kepanjangan resmi dari akronim 'TPA' dalam tata kelola sampah di Indonesia?",
     options: [
       "Tempat Pemrosesan Akhir",
       "Tempat Pembakaran Alami",
@@ -192,7 +196,7 @@ const quizQuestions = [
       "Terminal Pengangkutan Armada"
     ],
     correctAnswer: 0,
-    explanation: "TPA secara resmi berarti Tempat Pemrosesan Akhir (sebelumnya sering disebut Tempat Pembuangan Akhir), tempat di mana residu sampah dikarantina dan diolah dengan sistem sanitasi."
+    explanation: "TPA secara resmi berarti Tempat Pemrosesan Akhir, tempat di mana residu sampah diisolasi dan diproses dengan teknologi ramah lingkungan."
   },
   {
     id: 15,
@@ -204,9 +208,199 @@ const quizQuestions = [
       "Mengubur semua sampah baterai dan kaleng di bawah pot bunga"
     ],
     correctAnswer: 1,
-    explanation: "Memilah sampah sejak dari sumbernya (rumah tangga) adalah kunci utama keberhasilan daur ulang dan pengomposan, mencegah sampah menjadi kotor dan bercampur baur."
+    explanation: "Memilah sampah sejak dari sumbernya adalah kunci utama keberhasilan daur ulang dan mencegah sampah bercampur baur."
+  },
+  {
+    id: 16,
+    question: "Partikel plastik berukuran sangat kecil (kurang dari 5 milimeter) yang mencemari air dan rantai makanan laut disebut...",
+    options: [
+      "Makroplastik",
+      "Mikroplastik",
+      "Nanofiber Katun",
+      "Poliester Kasar"
+    ],
+    correctAnswer: 1,
+    explanation: "Mikroplastik berasal dari degradasi sampah plastik besar atau serat sintetis pakaian yang masuk ke laut dan termakan ikan."
+  },
+  {
+    id: 17,
+    question: "Berdasarkan standar tempat sampah terpilah di Indonesia, warna tempat sampah untuk sampah organik umumnya berwarna...",
+    options: [
+      "Kuning",
+      "Hijau",
+      "Merah",
+      "Biru"
+    ],
+    correctAnswer: 1,
+    explanation: "Tempat sampah berwarna Hijau diperuntukkan bagi sampah organik (sisa makanan, dedaunan), sedangkan Kuning untuk anorganik."
+  },
+  {
+    id: 18,
+    question: "Tempat sampah berwarna Kuning di tempat umum umumnya diperuntukkan bagi kelompok sampah...",
+    options: [
+      "Sampah Organik mudah membusuk",
+      "Sampah Anorganik (plastik, kaleng, botol)",
+      "Sampah Medis infeksius",
+      "Sampah Radioaktif"
+    ],
+    correctAnswer: 1,
+    explanation: "Warna Kuning secara universal dipakai untuk sampah anorganik yang dapat didaur ulang seperti botol plastik, kaleng, dan gelas plastik."
+  },
+  {
+    id: 19,
+    question: "Istilah untuk kegiatan mengubah barang bekas menjadi produk baru yang memiliki nilai estetika dan fungsi yang LEBIH TINGGI disebut...",
+    options: [
+      "Downcycling",
+      "Upcycling",
+      "Discarding",
+      "Incinerating"
+    ],
+    correctAnswer: 1,
+    explanation: "Upcycling adalah proses kreatif menaikkan nilai guna barang bekas, misalnya mengubah botol kaca bekas menjadi lampu hias estetik."
+  },
+  {
+    id: 20,
+    question: "Gas rumah kaca yang dihasilkan dari tumpukan sampah organik yang membusuk tanpa oksigen (anaerob) di TPA adalah...",
+    options: [
+      "Gas Oksigen (O2)",
+      "Gas Metana (CH4)",
+      "Gas Nitrogen murni (N2)",
+      "Gas Helium (He)"
+    ],
+    correctAnswer: 1,
+    explanation: "Gas metana memiliki efek pemanasan global 25 kali lebih kuat daripada karbon dioksida dan berpotensi memicu ledakan di TPA jika tidak disalurkan."
+  },
+  {
+    id: 21,
+    question: "Alternatif ramah lingkungan yang paling tepat untuk menggantikan sedotan plastik sekali pakai adalah...",
+    options: [
+      "Sedotan plastik yang lebih tebal",
+      "Sedotan berbahan stainless steel, kaca, bambu, atau langsung minum tanpa sedotan",
+      "Sedotan styrofoam",
+      "Sedotan karet sintesis sekali pakai"
+    ],
+    correctAnswer: 1,
+    explanation: "Sedotan berbahan stainless atau bambu dapat dicuci dan digunakan kembali selama bertahun-tahun sehingga mengeliminasi sampah sedotan."
+  },
+  {
+    id: 22,
+    question: "Cairan serbaguna hasil fermentasi sampah organik kulit buah, gula merah, dan air selama 3 bulan dikenal dengan nama...",
+    options: [
+      "Eco-Enzyme",
+      "Minyak Jelantah",
+      "Air Karbol Kimia",
+      "Pestisida Sintetis"
+    ],
+    correctAnswer: 0,
+    explanation: "Eco-Enzyme adalah larutan hasil fermentasi limbah dapur organik yang berfungsi sebagai pembersih alami, pupuk cair, dan penjernih air."
+  },
+  {
+    id: 23,
+    question: "Mengapa sampah elektronik (E-waste) seperti ponsel rusak dan komputer bekas tidak boleh dibuang bersama sampah dapur biasa?",
+    options: [
+      "Karena ukurannya terlalu kecil untuk truk sampah",
+      "Karena mengandung logam berat beracun seperti timbal, merkuri, dan kadmium yang meracuni tanah",
+      "Karena berbau sangat menyengat bagi tetangga",
+      "Karena mudah larut oleh air hujan dalam 1 jam"
+    ],
+    correctAnswer: 1,
+    explanation: "Limbah elektronik mengandung logam berat berbahaya yang jika bocor ke tanah dapat meracuni sumber air minum masyarakat."
+  },
+  {
+    id: 24,
+    question: "Sistem pengelolaan sampah kering berbasis komunitas di Indonesia di mana warga dapat menabung sampah terpilah dan ditukar saldo uang disebut...",
+    options: [
+      "Koperasi Simpan Pinjam",
+      "Bank Sampah",
+      "Pegadaian Konvensional",
+      "Pasar Loak Malam"
+    ],
+    correctAnswer: 1,
+    explanation: "Bank Sampah memberi insentif ekonomi bagi warga untuk rajin memilah sampah plastik, kertas, dan logam sejak dari rumah tangga."
+  },
+  {
+    id: 25,
+    question: "Wadah makanan berbahan styrofoam (polistirena) berbahaya bagi kesehatan dan lingkungan karena...",
+    options: [
+      "Mudah dicerna oleh cacing tanah",
+      "Sangat sulit terurai dan dapat melepaskan senyawa kimia berbahaya saat bersentuhan dengan makanan panas",
+      "Dapat dijadikan kompos hanya dalam waktu 1 minggu",
+      "Menyerap air hujan dan langsung berubah menjadi tanah subur"
+    ],
+    correctAnswer: 1,
+    explanation: "Styrofoam membutuhkan ribuan tahun untuk hancur dan dapat melepaskan residu stirena yang bersifat karsinogenik bila terkena panas."
+  },
+  {
+    id: 26,
+    question: "Konsep jejak karbon (Carbon Footprint) mengukur...",
+    options: [
+      "Jejak telapak kaki di tanah berlumpur",
+      "Total jumlah emisi gas rumah kaca yang dihasilkan oleh aktivitas seseorang atau produk",
+      "Banyaknya arang yang dipakai saat memasak",
+      "Jumlah pohon yang ditebang di perkebunan sawit"
+    ],
+    correctAnswer: 1,
+    explanation: "Carbon footprint adalah kalkulasi seluruh emisi gas rumah kaca dari transportasi, konsumsi listrik, dan pola makan individu."
+  },
+  {
+    id: 27,
+    question: "Industri pakaian yang memproduksi pakaian murah dalam jumlah besar dengan tren cepat berganti sehingga memicu timbulan limbah tekstil raksasa disebut...",
+    options: [
+      "Slow Fashion",
+      "Fast Fashion",
+      "Vintage Tailor",
+      "Eco Weaving"
+    ],
+    correctAnswer: 1,
+    explanation: "Fast fashion menghasilkan jutaan ton limbah kain sintetis di TPA dan laut karena baju cepat dibuang setelah hanya beberapa kali dipakai."
+  },
+  {
+    id: 28,
+    question: "Tindakan hemat energi paling sederhana di rumah yang membantu menekan emisi pembangkit listrik batu bara adalah...",
+    options: [
+      "Menyalakan AC pada suhu 16 derajat sepanjang hari",
+      "Mematikan lampu dan mencabut steker listrik alat elektronik saat tidak digunakan",
+      "Membiarkan televisi tetap menyala saat tidur",
+      "Membeli lampu pijar kuno berdaya tinggi"
+    ],
+    correctAnswer: 1,
+    explanation: "Mencabut colokan alat elektronik mencegah 'phantom load' (daya tersedot diam-diam) dan menghemat listrik secara signifikan."
+  },
+  {
+    id: 29,
+    question: "Model ekonomi yang dirancang untuk meminimalkan limbah dengan cara mendaur ulang dan memanfaatkan kembali material secara terus menerus disebut...",
+    options: [
+      "Linear Economy (Buat-Pakai-Buang)",
+      "Circular Economy (Ekonomi Sirkular)",
+      "Monopoly Economy",
+      "Barter Economy"
+    ],
+    correctAnswer: 1,
+    explanation: "Ekonomi sirkular berupaya menjaga agar produk dan bahan baku tetap berada di dalam siklus perputaran nilai selama mungkin."
+  },
+  {
+    id: 30,
+    question: "Mendaur ulang 1 ton kertas bekas terbukti dapat menyelamatkan sekitar...",
+    options: [
+      "1 batang bunga mawar",
+      "Sekitar 17 pohon dewasa serta menghemat ribuan liter air industri",
+      "Hanya menghemat setengah liter air",
+      "Tidak berdampak apa-apa bagi kelestarian hutan"
+    ],
+    correctAnswer: 1,
+    explanation: "Daur ulang kertas sangat efektif menyelamatkan hutan alam karena 1 ton kertas daur ulang menggantikan penebangan sekitar 17 pohon dewasa."
   }
 ];
+
+// Fungsi pengacak soal (Fisher-Yates Shuffle)
+function getShuffled15Questions(bank) {
+  const copy = [...bank];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy.slice(0, 15);
+}
 
 export default function KuisPage() {
   const router = useRouter();
@@ -214,14 +408,21 @@ export default function KuisPage() {
   const [isLoadingAuth, setIsLoadingAuth] = useState(true);
   const [userProfile, setUserProfile] = useState(null);
 
+  // Soal kuis acak (15 soal terpilih dari bank 30 soal)
+  const [activeQuestions, setActiveQuestions] = useState([]);
   const [currentIdx, setCurrentIdx] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState({});
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [score, setScore] = useState(0);
-  const [reviewFilter, setReviewFilter] = useState("all"); // 'all', 'correct', 'incorrect'
+  const [reviewFilter, setReviewFilter] = useState("all");
   const [copied, setCopied] = useState(false);
 
-  // Periksa apakah user sudah login sebelum mengerjakan kuis
+  // Inisialisasi 15 soal acak
+  useEffect(() => {
+    setActiveQuestions(getShuffled15Questions(QUESTION_BANK));
+  }, []);
+
+  // Periksa login gatekeeper
   useEffect(() => {
     let isMounted = true;
     let unsubFirebase = null;
@@ -249,10 +450,9 @@ export default function KuisPage() {
           return;
         }
       } catch (err) {
-        console.warn("API auth check error:", err);
+        console.warn("Auth check error:", err);
       }
 
-      // Cek Firebase client auth jika session cookie belum ada
       if (auth) {
         unsubFirebase = onAuthStateChanged(auth, (u) => {
           if (!isMounted) return;
@@ -270,10 +470,7 @@ export default function KuisPage() {
           setIsLoadingAuth(false);
         });
       } else {
-        if (isMounted) {
-          setIsLoggedIn(false);
-          setIsLoadingAuth(false);
-        }
+        if (isMounted) setIsLoadingAuth(false);
       }
     };
 
@@ -285,23 +482,6 @@ export default function KuisPage() {
     };
   }, []);
 
-  // Restore saved quiz attempt from localStorage on mount (if available)
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("bumi_bersih_quiz_state");
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (parsed.selectedAnswers) setSelectedAnswers(parsed.selectedAnswers);
-        if (parsed.isSubmitted) {
-          setIsSubmitted(true);
-          setScore(parsed.score || 0);
-        }
-      }
-    } catch (e) {
-      console.error(e);
-    }
-  }, []);
-
   const handleSelect = (optionIdx) => {
     if (isSubmitted) return;
     setSelectedAnswers((prev) => ({
@@ -311,577 +491,401 @@ export default function KuisPage() {
   };
 
   const calculateScore = () => {
+    if (activeQuestions.length === 0) return;
     let correctCount = 0;
-    quizQuestions.forEach((q, idx) => {
+    activeQuestions.forEach((q, idx) => {
       if (selectedAnswers[idx] === q.correctAnswer) {
         correctCount++;
       }
     });
-    // Scale 0 - 100 rounded
-    const finalScore = Math.round((correctCount / quizQuestions.length) * 100);
+    const finalScore = Math.round((correctCount / activeQuestions.length) * 100);
     setScore(finalScore);
     setIsSubmitted(true);
-
-    try {
-      localStorage.setItem(
-        "bumi_bersih_quiz_state",
-        JSON.stringify({
-          selectedAnswers,
-          isSubmitted: true,
-          score: finalScore,
-          date: new Date().toISOString(),
-        })
-      );
-    } catch (e) {
-      console.error(e);
-    }
-
-    // Smooth scroll to top of score section
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  // Ulangi kuis dengan 15 soal acak baru! (Requirement 6)
   const handleReset = () => {
     setSelectedAnswers({});
     setIsSubmitted(false);
     setScore(0);
     setCurrentIdx(0);
     setReviewFilter("all");
-    try {
-      localStorage.removeItem("bumi_bersih_quiz_state");
-    } catch (e) {
-      console.error(e);
-    }
+    setActiveQuestions(getShuffled15Questions(QUESTION_BANK));
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
   const handleShare = () => {
-    const text = `Saya baru saja menyelesaikan Kuis Kebersihan Lingkungan di Bumi Bersih dengan skor ${score}/100! 🌍 Yuk uji pengetahuan peduli lingkunganmu juga!`;
+    const text = `Saya baru saja menyelesaikan Kuis Lingkungan Hidup di Bumi Bersih dengan skor ${score}/100! 🌍 Uji pemahamanmu juga yuk!`;
     if (navigator.clipboard) {
       navigator.clipboard.writeText(text);
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
-    } else {
-      alert(text);
     }
   };
 
-  const answeredCount = Object.keys(selectedAnswers).length;
-  const currentQ = quizQuestions[currentIdx];
-
-  // Review statistics
-  const correctTotal = quizQuestions.filter(
-    (q, idx) => selectedAnswers[idx] === q.correctAnswer
-  ).length;
-  const incorrectTotal = quizQuestions.length - correctTotal;
-
-  // Filter questions for the answer key review
-  const filteredQuestions = quizQuestions.filter((q, idx) => {
-    const isCorrect = selectedAnswers[idx] === q.correctAnswer;
-    if (reviewFilter === "correct") return isCorrect;
-    if (reviewFilter === "incorrect") return !isCorrect;
-    return true;
-  });
-
-  const getScoreBadge = () => {
-    if (score === 100) {
-      return {
-        title: "Pahlawan Bumi Sejati! 🌟",
-        desc: "Luar biasa sempurna! Kamu memiliki pemahaman yang sangat mendalam tentang kebersihan lingkungan dan kelestarian bumi.",
-        color: "text-emerald-700 bg-emerald-50 border-emerald-300",
-      };
-    }
-    if (score >= 80) {
-      return {
-        title: "Sobat Lestari Hebat! 🌿",
-        desc: "Keren sekali! Pengetahuanmu tentang pengelolaan sampah dan lingkungan sangat baik. Terus sebarkan aksi positif ini!",
-        color: "text-green-700 bg-green-50 border-green-300",
-      };
-    }
-    if (score >= 60) {
-      return {
-        title: "Pemerhati Lingkungan Baik! 🌱",
-        desc: "Bagus! Kamu sudah memahami dasar-dasar kebersihan lingkungan. Pelajari kunci jawaban di bawah untuk memperdalam pemahamanmu.",
-        color: "text-yellow-700 bg-yellow-50 border-yellow-300",
-      };
-    }
-    return {
-      title: "Semangat Terus Belajar! 🌏",
-      desc: "Jangan berkecil hati! Ini adalah kesempatan emas untuk belajar. Periksa kunci jawaban dan penjelasan di bawah untuk jadi sobat bumi yang lebih bijak.",
-      color: "text-amber-700 bg-amber-50 border-amber-300",
-    };
-  };
-
-  return (
-    <div className="min-h-screen bg-gradient-to-b from-green-50/50 via-white to-gray-50 pt-20 pb-16">
-      <div className="max-w-4xl mx-auto px-4 sm:px-6">
-
-        {/* Header Section */}
-        <div className="text-center mb-8 pt-4">
-          <div className="inline-flex items-center gap-2 bg-[#66AC6E]/10 text-[#66AC6E] px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold mb-3">
-            <Sparkles size={16} /> Uji Wawasan Peduli Lingkungan
-          </div>
-          <h1 className="text-3xl sm:text-4xl md:text-5xl font-extrabold text-gray-800 tracking-tight">
-            Kuis Kebersihan <span className="text-[#66AC6E]">Bumi Bersih</span>
-          </h1>
-          <p className="mt-3 text-sm sm:text-base text-gray-600 max-w-2xl mx-auto">
-            Jawab 15 soal seputar pemilahan sampah, prinsip 5R, pengomposan, dan pelestarian bumi.
-            Nilai serta kunci jawaban lengkap akan langsung ditampilkan setelah kamu menyelesaikannya!
-          </p>
+  // Gatekeeper: Loading state
+  if (isLoadingAuth || activeQuestions.length === 0) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
+        <div className="text-center">
+          <Loader2 className="animate-spin text-[#66AC6E] mx-auto mb-3" size={42} />
+          <p className="text-gray-600 font-medium text-sm">Menyiapkan kuis lingkungan...</p>
         </div>
+      </div>
+    );
+  }
 
-        {/* ===================== AUTH LOADING & GATEKEEPER ===================== */}
-        {isLoadingAuth ? (
-          <div className="bg-white rounded-3xl p-12 border border-gray-100 shadow-md text-center max-w-md mx-auto my-12">
-            <Loader2 className="w-10 h-10 text-[#66AC6E] animate-spin mx-auto mb-4" />
-            <p className="text-gray-600 font-medium text-sm">Memeriksa status akun...</p>
+  // Gatekeeper: Jika belum login, tampilkan layar proteksi yang menarik
+  if (!isLoggedIn) {
+    return (
+      <div className="min-h-screen bg-gradient-to-b from-green-50/60 to-white pt-28 pb-16 px-4 flex items-center justify-center">
+        <div className="max-w-md w-full bg-white rounded-3xl shadow-xl border border-green-100 p-8 text-center animate-in fade-in zoom-in-95">
+          <div className="w-16 h-16 bg-yellow-100 text-yellow-600 rounded-2xl flex items-center justify-center mx-auto mb-5 shadow-inner">
+            <Lock size={30} />
           </div>
-        ) : !isLoggedIn ? (
-          /* GATEKEEPER: LOGIN REQUIRED */
-          <div className="bg-white rounded-3xl p-6 sm:p-10 shadow-xl border border-gray-100 max-w-2xl mx-auto text-center my-4 animate-in fade-in duration-300">
-            <div className="w-16 h-16 sm:w-20 sm:h-20 bg-emerald-50 text-[#66AC6E] rounded-3xl flex items-center justify-center mx-auto mb-5 shadow-sm border border-emerald-100">
-              <Lock size={36} />
-            </div>
 
-            <div className="inline-flex items-center gap-1.5 bg-amber-50 text-amber-700 text-xs font-semibold px-3 py-1 rounded-full mb-3 border border-amber-200">
-              <ShieldCheck size={14} /> Wajib Masuk Akun
-            </div>
+          <h2 className="text-2xl font-extrabold text-gray-800 mb-2">
+            Login Diperlukan
+          </h2>
 
-            <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-800 mb-3 tracking-tight">
-              Login untuk Mengerjakan Kuis
-            </h2>
+          <p className="text-gray-600 text-sm leading-relaxed mb-6">
+            Untuk menjaga keadilan skor dan menyimpan pencapaian hasil kuis, kamu perlu masuk ke akun Bumi Bersih terlebih dahulu.
+          </p>
 
-            <p className="text-gray-600 text-sm sm:text-base leading-relaxed mb-6 max-w-lg mx-auto">
-              Untuk dapat mengerjakan <strong>15 Soal Kuis Lingkungan</strong>, mendapatkan skor penilaian otomatis, serta membuka kunci jawaban lengkap, kamu perlu masuk ke akun terlebih dahulu.
+          <div className="space-y-3 mb-6">
+            <Link
+              href="/sign-in"
+              className="w-full flex items-center justify-center gap-2 bg-[#66AC6E] hover:bg-green-700 text-white font-bold py-3 px-6 rounded-2xl transition-all shadow-md hover:scale-[1.02]"
+            >
+              <LogIn size={18} />
+              Masuk Sekarang (Sign In)
+            </Link>
+
+            <Link
+              href="/sign-up"
+              className="w-full flex items-center justify-center gap-2 bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold py-3 px-6 rounded-2xl transition-all shadow-sm hover:scale-[1.02]"
+            >
+              <UserPlus size={18} />
+              Daftar Akun Baru (Gratis)
+            </Link>
+          </div>
+
+          <div className="pt-4 border-t border-gray-100 flex items-center justify-center gap-2 text-xs text-gray-400">
+            <ShieldCheck size={14} className="text-emerald-500" />
+            <span>Data skor & akunmu tersimpan secara aman</span>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  const currentQ = activeQuestions[currentIdx];
+  const totalQuestions = activeQuestions.length;
+  const answeredCount = Object.keys(selectedAnswers).length;
+  const progressPercent = Math.round((answeredCount / totalQuestions) * 100);
+
+  // ==========================================
+  // HASIL AKHIR KUIS (SCORE SCREEN)
+  // ==========================================
+  if (isSubmitted) {
+    let badgeText = "Pejuang Lingkungan";
+    let badgeColor = "bg-amber-100 text-amber-800 border-amber-300";
+    let iconHeader = "🌱";
+
+    if (score >= 85) {
+      badgeText = "🏆 Duta Bumi Bersih (Master)";
+      badgeColor = "bg-emerald-100 text-emerald-800 border-emerald-300";
+      iconHeader = "🌟";
+    } else if (score >= 60) {
+      badgeText = "🌿 Eco Hero Handal (Menengah)";
+      badgeColor = "bg-green-100 text-green-800 border-green-300";
+      iconHeader = "🍃";
+    }
+
+    const filteredReview = activeQuestions.filter((q, idx) => {
+      const isCorrect = selectedAnswers[idx] === q.correctAnswer;
+      if (reviewFilter === "correct") return isCorrect;
+      if (reviewFilter === "incorrect") return !isCorrect;
+      return true;
+    });
+
+    return (
+      <div className="min-h-screen bg-slate-50 pt-24 sm:pt-28 pb-16 px-4">
+        <div className="max-w-3xl mx-auto">
+          {/* CARD SKOR */}
+          <div className="bg-white rounded-3xl shadow-xl border border-gray-100 p-6 sm:p-10 text-center mb-8 relative overflow-hidden">
+            <div className="text-5xl mb-3">{iconHeader}</div>
+            
+            <span className={`inline-block px-4 py-1.5 rounded-full text-xs font-bold border mb-3 ${badgeColor}`}>
+              {badgeText}
+            </span>
+
+            <h1 className="text-2xl sm:text-3xl font-extrabold text-gray-800 mb-1">
+              Hasil Kuis Lingkunganmu
+            </h1>
+            <p className="text-gray-500 text-xs sm:text-sm mb-6">
+              Terima kasih, <strong>{userProfile?.name || "Sobat Bumi"}</strong>! Pengetahuanmu membantu menjaga bumi tetap lestari.
             </p>
 
-            {/* Benefit Box */}
-            <div className="bg-green-50/70 border border-green-100 rounded-2xl p-4 sm:p-5 mb-8 text-left grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-white shadow-sm flex items-center justify-center text-[#66AC6E] font-bold text-sm">
-                  15
-                </div>
-                <div className="text-xs text-gray-700 font-medium">
-                  Soal Edukasi Lingkungan
-                </div>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-white shadow-sm flex items-center justify-center text-[#E3B214] font-bold text-sm">
-                  ★
-                </div>
-                <div className="text-xs text-gray-700 font-medium">
-                  Skor & Lencana Prestasi
-                </div>
-              </div>
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-xl bg-white shadow-sm flex items-center justify-center text-emerald-600 font-bold text-sm">
-                  ✓
-                </div>
-                <div className="text-xs text-gray-700 font-medium">
-                  Kunci Jawaban & Pembahasan
-                </div>
-              </div>
+            <div className="w-36 h-36 rounded-full bg-gradient-to-tr from-[#66AC6E] to-emerald-400 text-white flex flex-col items-center justify-center mx-auto shadow-xl mb-6">
+              <span className="text-4xl sm:text-5xl font-black">{score}</span>
+              <span className="text-xs uppercase font-bold tracking-wider text-green-100">Poin / 100</span>
             </div>
 
-            {/* Tombol Aksi */}
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3.5">
-              <Link
-                href="/sign-in"
-                className="w-full sm:w-auto flex items-center justify-center gap-2 bg-[#66AC6E] hover:bg-green-700 text-white px-8 py-3.5 rounded-xl font-bold text-sm sm:text-base shadow-md transition hover:scale-105 active:scale-95"
+            <p className="text-sm text-gray-600 mb-6 max-w-md mx-auto">
+              Kamu berhasil menjawab dengan benar <strong>{Math.round((score / 100) * totalQuestions)}</strong> dari <strong>{totalQuestions}</strong> soal acak.
+            </p>
+
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <button
+                onClick={handleReset}
+                className="flex items-center gap-2 bg-[#66AC6E] hover:bg-green-700 text-white font-bold py-3 px-6 rounded-2xl transition shadow-md hover:scale-105 active:scale-95 text-sm"
               >
-                <LogIn size={18} /> Sign In Sekarang
-              </Link>
-              <Link
-                href="/sign-up"
-                className="w-full sm:w-auto flex items-center justify-center gap-2 bg-[#E3B214] hover:bg-yellow-500 text-white px-8 py-3.5 rounded-xl font-bold text-sm sm:text-base shadow-md transition hover:scale-105 active:scale-95"
+                <RotateCcw size={16} />
+                Coba 15 Soal Acak Lainnya
+              </button>
+
+              <button
+                onClick={handleShare}
+                className="flex items-center gap-2 bg-yellow-400 hover:bg-yellow-500 text-gray-900 font-bold py-3 px-6 rounded-2xl transition shadow-sm hover:scale-105 active:scale-95 text-sm"
               >
-                <UserPlus size={18} /> Belum Punya Akun? Daftar
-              </Link>
+                <Share2 size={16} />
+                {copied ? "Teks Berhasil Disalin! ✨" : "Bagikan Hasil"}
+              </button>
             </div>
           </div>
-        ) : isSubmitted ? (
-          <div className="space-y-8 animate-in fade-in duration-500">
-            {/* Score Card */}
-            <div className="bg-white rounded-3xl shadow-xl border border-gray-100 overflow-hidden">
-              <div className="bg-gradient-to-r from-[#66AC6E] to-[#4e8d55] px-6 py-8 sm:p-10 text-white text-center relative">
-                <div className="absolute top-4 right-4">
-                  <Award size={48} className="opacity-20" />
-                </div>
-                <span className="text-xs sm:text-sm uppercase tracking-wider font-semibold opacity-90">
-                  Hasil Kuis Kebersihan Lingkungan
-                </span>
 
-                <div className="my-4 flex items-baseline justify-center gap-2">
-                  <span className="text-6xl sm:text-7xl font-extrabold tracking-tight">
-                    {score}
-                  </span>
-                  <span className="text-2xl sm:text-3xl font-semibold opacity-80">/100</span>
-                </div>
+          {/* PEMBAHASAN SOAL */}
+          <div className="bg-white rounded-3xl shadow-sm border border-gray-200 p-6 sm:p-8">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-4 border-b border-gray-100">
+              <h3 className="font-extrabold text-lg text-gray-800 flex items-center gap-2">
+                <BookOpen size={18} className="text-[#66AC6E]" />
+                Kunci Jawaban & Pembahasan ({filteredReview.length} Soal)
+              </h3>
 
-                <div className="inline-block px-4 py-2 rounded-2xl bg-white/20 backdrop-blur-sm text-sm sm:text-base font-bold">
-                  {getScoreBadge().title}
-                </div>
-                <p className="mt-3 text-xs sm:text-sm max-w-lg mx-auto opacity-95 text-white/90">
-                  {getScoreBadge().desc}
-                </p>
-
-                {/* Stat pills */}
-                <div className="grid grid-cols-3 gap-2 sm:gap-4 mt-6 max-w-md mx-auto text-gray-800">
-                  <div className="bg-white rounded-2xl p-3 text-center shadow-sm">
-                    <span className="block text-xl sm:text-2xl font-bold text-gray-800">
-                      15
-                    </span>
-                    <span className="text-[11px] sm:text-xs text-gray-500 font-medium">Total Soal</span>
-                  </div>
-                  <div className="bg-white rounded-2xl p-3 text-center shadow-sm">
-                    <span className="block text-xl sm:text-2xl font-bold text-emerald-600">
-                      {correctTotal}
-                    </span>
-                    <span className="text-[11px] sm:text-xs text-gray-500 font-medium">Benar</span>
-                  </div>
-                  <div className="bg-white rounded-2xl p-3 text-center shadow-sm">
-                    <span className="block text-xl sm:text-2xl font-bold text-rose-500">
-                      {incorrectTotal}
-                    </span>
-                    <span className="text-[11px] sm:text-xs text-gray-500 font-medium">Salah</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="p-6 sm:p-8 bg-gray-50 flex flex-wrap items-center justify-between gap-4 border-t border-gray-100">
+              <div className="flex items-center gap-1.5 bg-gray-100 p-1 rounded-xl text-xs font-semibold">
                 <button
-                  onClick={handleReset}
-                  className="flex items-center gap-2 bg-[#66AC6E] hover:bg-green-700 text-white px-6 py-3 rounded-full font-bold transition shadow-md hover:scale-105 active:scale-95 text-sm sm:text-base"
+                  onClick={() => setReviewFilter("all")}
+                  className={`px-3 py-1.5 rounded-lg transition ${reviewFilter === "all" ? "bg-white shadow text-gray-900 font-bold" : "text-gray-500"}`}
                 >
-                  <RotateCcw size={18} /> Ulangi Kuis
+                  Semua
                 </button>
-
-                <div className="flex items-center gap-3">
-                  <button
-                    onClick={handleShare}
-                    className="flex items-center gap-2 bg-white border border-gray-200 hover:border-gray-400 text-gray-700 px-5 py-3 rounded-full font-semibold transition text-sm shadow-sm"
-                  >
-                    {copied ? <Check size={18} className="text-green-600" /> : <Share2 size={18} />}
-                    {copied ? "Tersalin!" : "Salin Skor"}
-                  </button>
-                  <Link
-                    href="/recycle-craft"
-                    className="flex items-center gap-1.5 text-[#66AC6E] hover:text-green-800 font-semibold text-sm px-3 py-2"
-                  >
-                    Recycle Craft <ArrowRight size={16} />
-                  </Link>
-                </div>
+                <button
+                  onClick={() => setReviewFilter("correct")}
+                  className={`px-3 py-1.5 rounded-lg transition ${reviewFilter === "correct" ? "bg-white shadow text-emerald-600 font-bold" : "text-gray-500"}`}
+                >
+                  Benar
+                </button>
+                <button
+                  onClick={() => setReviewFilter("incorrect")}
+                  className={`px-3 py-1.5 rounded-lg transition ${reviewFilter === "incorrect" ? "bg-white shadow text-red-600 font-bold" : "text-gray-500"}`}
+                >
+                  Salah
+                </button>
               </div>
             </div>
 
-            {/* Answer Key & Explanation Section */}
-            <div className="bg-white rounded-3xl shadow-xl p-6 sm:p-8 border border-gray-100">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-gray-100">
-                <div>
-                  <div className="flex items-center gap-2 text-[#66AC6E] font-bold text-lg sm:text-xl">
-                    <BookOpen size={22} /> Kunci Jawaban & Pembahasan Lengkap
-                  </div>
-                  <p className="text-xs sm:text-sm text-gray-500 mt-1">
-                    Pelajari setiap nomor untuk menambah wawasan kebersihan lingkunganmu
-                  </p>
-                </div>
+            <div className="space-y-4">
+              {filteredReview.map((q, qIdx) => {
+                const userAns = selectedAnswers[activeQuestions.indexOf(q)];
+                const isCorrect = userAns === q.correctAnswer;
 
-                {/* Filter buttons */}
-                <div className="flex items-center bg-gray-100 p-1 rounded-xl self-start sm:self-auto text-xs sm:text-sm">
-                  <button
-                    onClick={() => setReviewFilter("all")}
-                    className={`px-3 py-1.5 rounded-lg font-semibold transition ${
-                      reviewFilter === "all" ? "bg-white text-gray-800 shadow-sm" : "text-gray-500 hover:text-gray-800"
+                return (
+                  <div
+                    key={q.id}
+                    className={`p-5 rounded-2xl border transition ${
+                      isCorrect ? "bg-emerald-50/50 border-emerald-200" : "bg-red-50/50 border-red-200"
                     }`}
                   >
-                    Semua ({quizQuestions.length})
-                  </button>
-                  <button
-                    onClick={() => setReviewFilter("correct")}
-                    className={`px-3 py-1.5 rounded-lg font-semibold transition ${
-                      reviewFilter === "correct" ? "bg-white text-emerald-700 shadow-sm" : "text-gray-500 hover:text-emerald-700"
-                    }`}
-                  >
-                    Benar ({correctTotal})
-                  </button>
-                  <button
-                    onClick={() => setReviewFilter("incorrect")}
-                    className={`px-3 py-1.5 rounded-lg font-semibold transition ${
-                      reviewFilter === "incorrect" ? "bg-white text-rose-700 shadow-sm" : "text-gray-500 hover:text-rose-700"
-                    }`}
-                  >
-                    Salah ({incorrectTotal})
-                  </button>
-                </div>
-              </div>
-
-              {/* Questions List */}
-              <div className="divide-y divide-gray-100 mt-4">
-                {filteredQuestions.map((q) => {
-                  const originalIdx = q.id - 1;
-                  const userAnswerIdx = selectedAnswers[originalIdx];
-                  const isCorrect = userAnswerIdx === q.correctAnswer;
-                  const hasAnswered = userAnswerIdx !== undefined;
-
-                  return (
-                    <div key={q.id} className="py-6 space-y-4">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="flex items-start gap-3">
-                          <span className="w-7 h-7 rounded-full bg-gray-100 text-gray-700 font-bold text-xs flex items-center justify-center flex-shrink-0 mt-0.5">
-                            {q.id}
-                          </span>
-                          <h3 className="font-bold text-gray-800 text-sm sm:text-base leading-relaxed">
-                            {q.question}
-                          </h3>
-                        </div>
-
-                        <span
-                          className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold flex-shrink-0 ${
-                            isCorrect
-                              ? "bg-emerald-100 text-emerald-800"
-                              : "bg-rose-100 text-rose-800"
-                          }`}
-                        >
-                          {isCorrect ? (
-                            <>
-                              <CheckCircle2 size={14} /> Benar
-                            </>
-                          ) : (
-                            <>
-                              <XCircle size={14} /> Salah
-                            </>
-                          )}
+                    <div className="flex items-start justify-between gap-2 mb-2">
+                      <span className="text-xs font-bold text-gray-500">Soal #{qIdx + 1}</span>
+                      {isCorrect ? (
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700 bg-emerald-100 px-2.5 py-0.5 rounded-full">
+                          <CheckCircle2 size={13} /> Benar
                         </span>
-                      </div>
-
-                      {/* Options breakdown */}
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pl-10">
-                        {q.options.map((opt, optIdx) => {
-                          const isOptionCorrect = optIdx === q.correctAnswer;
-                          const isOptionUser = optIdx === userAnswerIdx;
-
-                          let badgeClass = "border-gray-200 bg-gray-50 text-gray-700";
-                          if (isOptionCorrect) {
-                            badgeClass = "border-emerald-400 bg-emerald-50 text-emerald-900 font-semibold ring-1 ring-emerald-400";
-                          } else if (isOptionUser && !isOptionCorrect) {
-                            badgeClass = "border-rose-400 bg-rose-50 text-rose-900 line-through opacity-80";
-                          }
-
-                          return (
-                            <div
-                              key={optIdx}
-                              className={`p-3 rounded-xl border text-xs sm:text-sm flex items-start gap-2 ${badgeClass}`}
-                            >
-                              <span className="font-bold uppercase w-5">
-                                {String.fromCharCode(65 + optIdx)}.
-                              </span>
-                              <span className="flex-1">{opt}</span>
-                              {isOptionCorrect && (
-                                <span className="text-[10px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full flex-shrink-0">
-                                  Kunci Jawaban
-                                </span>
-                              )}
-                              {isOptionUser && !isOptionCorrect && (
-                                <span className="text-[10px] font-bold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-full flex-shrink-0">
-                                  Jawaban Kamu
-                                </span>
-                              )}
-                            </div>
-                          );
-                        })}
-                      </div>
-
-                      {/* Explanation box */}
-                      <div className="ml-10 bg-amber-50/70 border border-amber-200 rounded-2xl p-4 text-xs sm:text-sm text-gray-700">
-                        <span className="font-bold text-amber-900 block mb-1">
-                          💡 Pembahasan:
+                      ) : (
+                        <span className="inline-flex items-center gap-1 text-xs font-bold text-red-700 bg-red-100 px-2.5 py-0.5 rounded-full">
+                          <XCircle size={13} /> Salah
                         </span>
-                        {q.explanation}
-                      </div>
+                      )}
                     </div>
-                  );
-                })}
-              </div>
 
-              {/* Bottom replay */}
-              <div className="pt-6 border-t border-gray-100 text-center">
-                <button
-                  onClick={handleReset}
-                  className="bg-[#66AC6E] hover:bg-green-700 text-white px-8 py-3 rounded-full font-bold transition shadow-md hover:scale-105"
-                >
-                  Coba Kuis Lagi
-                </button>
-              </div>
+                    <p className="font-semibold text-gray-800 text-sm sm:text-base mb-3">
+                      {q.question}
+                    </p>
+
+                    <div className="space-y-1.5 text-xs sm:text-sm mb-3">
+                      <div className="flex items-center gap-2 text-emerald-700 font-medium">
+                        <span className="font-bold">Jawaban Tepat:</span> {q.options[q.correctAnswer]}
+                      </div>
+                      {!isCorrect && userAns !== undefined && (
+                        <div className="flex items-center gap-2 text-red-600">
+                          <span className="font-bold">Jawabanmu:</span> {q.options[userAns]}
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="text-xs bg-white/80 p-3 rounded-xl text-gray-600 border border-gray-100">
+                      💡 <strong>Pembahasan:</strong> {q.explanation}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           </div>
-        ) : (
-          /* ===================== QUIZ IN PROGRESS VIEW ===================== */
-          <div className="space-y-6">
-            {/* User Login Indicator Bar */}
-            <div className="bg-white border border-green-100 rounded-2xl px-5 py-3 flex items-center justify-between shadow-sm">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-full bg-[#66AC6E] text-white font-bold flex items-center justify-center text-xs shadow-sm">
-                  {userProfile?.name?.[0]?.toUpperCase() || "U"}
-                </div>
-                <div>
-                  <p className="text-[11px] text-gray-400">Sedang mengerjakan kuis sebagai</p>
-                  <p className="text-xs sm:text-sm font-bold text-gray-800">
-                    {userProfile?.name || "Sobat Bumi"}
-                  </p>
-                </div>
+        </div>
+      </div>
+    );
+  }
+
+  // ==========================================
+  // TAMPILAN INTERAKTIF PENGERJAAN SOAL (Requirement 2 & 6)
+  // ==========================================
+  return (
+    <div className="min-h-screen bg-slate-50 pt-24 sm:pt-28 pb-16 px-4">
+      <div className="max-w-3xl mx-auto">
+        {/* HEADER PROGRESS & IDENTITAS */}
+        <div className="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-gray-200 mb-6">
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <div className="flex items-center gap-2">
+              <span className="w-8 h-8 rounded-xl bg-green-100 text-[#66AC6E] flex items-center justify-center font-bold text-xs">
+                🎯
+              </span>
+              <div>
+                <h1 className="text-sm sm:text-base font-extrabold text-gray-800">
+                  Kuis Wawasan Lingkungan
+                </h1>
+                <p className="text-[11px] text-gray-400">15 Soal Acak Pilihan</p>
               </div>
-              <span className="text-[11px] bg-emerald-50 text-emerald-700 font-semibold px-3 py-1 rounded-full border border-emerald-200">
-                ✓ Akun Aktif
+            </div>
+
+            <div className="text-right">
+              <span className="text-xs font-bold text-[#66AC6E] bg-green-50 px-3 py-1 rounded-full border border-green-200">
+                Soal {currentIdx + 1} dari {totalQuestions}
               </span>
             </div>
-
-            {/* Progress & Quick Nav */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-5">
-              <div className="flex justify-between items-center text-xs sm:text-sm mb-2">
-                <span className="font-semibold text-gray-600">
-                  Soal <strong className="text-[#66AC6E]">{currentIdx + 1}</strong> dari {quizQuestions.length}
-                </span>
-                <span className="font-semibold text-gray-600">
-                  Terjawab: <strong className="text-[#66AC6E]">{answeredCount}</strong>/{quizQuestions.length}
-                </span>
-              </div>
-
-              {/* Progress bar */}
-              <div className="w-full h-2.5 bg-gray-100 rounded-full overflow-hidden">
-                <div
-                  className="h-full bg-gradient-to-r from-[#66AC6E] to-[#E3B214] transition-all duration-300"
-                  style={{
-                    width: `${((currentIdx + 1) / quizQuestions.length) * 100}%`,
-                  }}
-                />
-              </div>
-
-              {/* 15 Question Navigation Pills */}
-              <div className="flex flex-wrap gap-1.5 sm:gap-2 mt-4 justify-center">
-                {quizQuestions.map((q, idx) => {
-                  const isCurrent = idx === currentIdx;
-                  const isAnswered = selectedAnswers[idx] !== undefined;
-                  return (
-                    <button
-                      key={q.id}
-                      onClick={() => setCurrentIdx(idx)}
-                      className={`w-8 h-8 sm:w-9 sm:h-9 rounded-xl font-bold text-xs transition flex items-center justify-center ${
-                        isCurrent
-                          ? "bg-[#66AC6E] text-white shadow-md ring-2 ring-[#66AC6E] ring-offset-2 scale-105"
-                          : isAnswered
-                          ? "bg-emerald-100 text-[#66AC6E] hover:bg-emerald-200"
-                          : "bg-gray-100 text-gray-500 hover:bg-gray-200"
-                      }`}
-                      title={`Soal ${idx + 1}`}
-                    >
-                      {idx + 1}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Question Card */}
-            <div className="bg-white rounded-3xl shadow-xl border border-gray-100 p-6 sm:p-8 md:p-10 transition-all">
-              <div className="flex items-center gap-2 mb-4">
-                <span className="bg-[#66AC6E] text-white font-extrabold text-xs px-3 py-1 rounded-full uppercase tracking-wider">
-                  Nomor {currentIdx + 1}
-                </span>
-                <span className="text-xs text-gray-400 font-medium">Pilihlah salah satu jawaban yang paling tepat</span>
-              </div>
-
-              <h2 className="text-lg sm:text-xl md:text-2xl font-bold text-gray-800 leading-snug mb-6">
-                {currentQ.question}
-              </h2>
-
-              {/* Options */}
-              <div className="space-y-3">
-                {currentQ.options.map((option, optIdx) => {
-                  const isSelected = selectedAnswers[currentIdx] === optIdx;
-                  return (
-                    <button
-                      key={optIdx}
-                      onClick={() => handleSelect(optIdx)}
-                      className={`w-full text-left p-4 sm:p-5 rounded-2xl border-2 transition-all flex items-center gap-3 sm:gap-4 ${
-                        isSelected
-                          ? "border-[#66AC6E] bg-green-50/70 text-gray-900 shadow-md scale-[1.01]"
-                          : "border-gray-200 hover:border-green-300 hover:bg-gray-50 text-gray-700"
-                      }`}
-                    >
-                      <span
-                        className={`w-8 h-8 rounded-full font-bold text-xs sm:text-sm flex items-center justify-center flex-shrink-0 transition ${
-                          isSelected
-                            ? "bg-[#66AC6E] text-white"
-                            : "bg-gray-100 text-gray-600 group-hover:bg-green-100"
-                        }`}
-                      >
-                        {String.fromCharCode(65 + optIdx)}
-                      </span>
-                      <span className="text-sm sm:text-base font-medium flex-1">
-                        {option}
-                      </span>
-                      {isSelected && (
-                        <CheckCircle2 size={20} className="text-[#66AC6E] flex-shrink-0" />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
-
-              {/* Navigation Footer */}
-              <div className="flex items-center justify-between gap-3 mt-8 pt-6 border-t border-gray-100">
-                <button
-                  onClick={() => setCurrentIdx((p) => Math.max(0, p - 1))}
-                  disabled={currentIdx === 0}
-                  className="flex items-center gap-1.5 px-4 sm:px-6 py-2.5 rounded-full border border-gray-200 text-gray-600 font-semibold text-xs sm:text-sm hover:bg-gray-100 transition disabled:opacity-30 disabled:pointer-events-none"
-                >
-                  <ChevronLeft size={16} /> Sebelumnya
-                </button>
-
-                {currentIdx < quizQuestions.length - 1 ? (
-                  <button
-                    onClick={() => setCurrentIdx((p) => Math.min(quizQuestions.length - 1, p + 1))}
-                    className="flex items-center gap-1.5 bg-[#66AC6E] hover:bg-green-700 text-white px-5 sm:px-7 py-2.5 rounded-full font-semibold text-xs sm:text-sm transition shadow-md hover:scale-105"
-                  >
-                    Selanjutnya <ChevronRight size={16} />
-                  </button>
-                ) : (
-                  <button
-                    onClick={() => {
-                      if (answeredCount < quizQuestions.length) {
-                        const confirm = window.confirm(
-                          `Kamu baru menjawab ${answeredCount} dari ${quizQuestions.length} soal. Yakin ingin mengumpulkan sekarang?`
-                        );
-                        if (!confirm) return;
-                      }
-                      calculateScore();
-                    }}
-                    className="flex items-center gap-1.5 bg-[#E3B214] hover:bg-yellow-500 text-white px-6 sm:px-8 py-2.5 rounded-full font-bold text-xs sm:text-sm transition shadow-lg hover:scale-105"
-                  >
-                    Kumpulkan Jawaban <Sparkles size={16} />
-                  </button>
-                )}
-              </div>
-            </div>
-
-            {/* Quick Submit banner if all answered */}
-            {answeredCount === quizQuestions.length && (
-              <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
-                <div className="flex items-center gap-2 text-emerald-800 text-xs sm:text-sm font-semibold">
-                  <CheckCircle2 size={18} className="text-emerald-600 flex-shrink-0" />
-                  Semua 15 soal telah dijawab! Siap melihat nilai dan kunci jawabannya?
-                </div>
-                <button
-                  onClick={calculateScore}
-                  className="bg-[#66AC6E] hover:bg-green-700 text-white px-6 py-2.5 rounded-full text-xs sm:text-sm font-bold transition shadow-md whitespace-nowrap"
-                >
-                  Kumpulkan & Lihat Hasil
-                </button>
-              </div>
-            )}
           </div>
-        )}
 
+          {/* PROGRESS BAR */}
+          <div className="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden">
+            <div
+              className="bg-gradient-to-r from-[#66AC6E] to-yellow-400 h-full transition-all duration-300 rounded-full"
+              style={{ width: `${progressPercent}%` }}
+            />
+          </div>
+
+          <div className="flex justify-between items-center text-[11px] text-gray-400 mt-2 font-medium">
+            <span>{answeredCount} Terjawab</span>
+            <span>{totalQuestions - answeredCount} Belum Dijawab</span>
+          </div>
+
+          {/* NOMOR SOAL PALETTE (QUICK JUMP) */}
+          <div className="flex flex-wrap gap-1.5 sm:gap-2 mt-4 pt-3 border-t border-gray-100 justify-center">
+            {activeQuestions.map((_, idx) => {
+              const isAnswered = selectedAnswers[idx] !== undefined;
+              const isCurrent = idx === currentIdx;
+
+              return (
+                <button
+                  key={idx}
+                  onClick={() => setCurrentIdx(idx)}
+                  className={`w-7 h-7 sm:w-8 sm:h-8 rounded-lg text-xs font-bold transition flex items-center justify-center ${
+                    isCurrent
+                      ? "bg-[#66AC6E] text-white shadow-md ring-2 ring-green-300"
+                      : isAnswered
+                      ? "bg-yellow-100 text-yellow-800 hover:bg-yellow-200"
+                      : "bg-gray-100 text-gray-500 hover:bg-gray-200"
+                  }`}
+                >
+                  {idx + 1}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* KARTU PERTANYAAN */}
+        <div className="bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-gray-200 mb-6 animate-in fade-in zoom-in-95">
+          <div className="flex items-center gap-2 mb-4">
+            <span className="px-3 py-1 rounded-full bg-green-100 text-[#2D5A27] text-xs font-extrabold uppercase tracking-wide">
+              Pertanyaan #{currentIdx + 1}
+            </span>
+          </div>
+
+          <h2 className="text-base sm:text-lg md:text-xl font-bold text-gray-900 leading-snug mb-6">
+            {currentQ.question}
+          </h2>
+
+          {/* PILIHAN JAWABAN */}
+          <div className="space-y-3">
+            {currentQ.options.map((option, optIdx) => {
+              const isSelected = selectedAnswers[currentIdx] === optIdx;
+
+              return (
+                <button
+                  key={optIdx}
+                  onClick={() => handleSelect(optIdx)}
+                  className={`w-full p-4 rounded-2xl text-left text-sm sm:text-base font-medium transition-all flex items-center justify-between border-2 ${
+                    isSelected
+                      ? "bg-green-50 border-[#66AC6E] text-[#1E3D1A] shadow-sm ring-1 ring-[#66AC6E]"
+                      : "bg-white border-gray-200 hover:border-gray-300 hover:bg-gray-50 text-gray-700"
+                  }`}
+                >
+                  <div className="flex items-center gap-3">
+                    <span
+                      className={`w-8 h-8 rounded-xl flex items-center justify-center text-xs font-bold shrink-0 ${
+                        isSelected
+                          ? "bg-[#66AC6E] text-white shadow-sm"
+                          : "bg-gray-100 text-gray-500"
+                      }`}
+                    >
+                      {String.fromCharCode(65 + optIdx)}
+                    </span>
+                    <span>{option}</span>
+                  </div>
+
+                  {isSelected && (
+                    <div className="w-5 h-5 rounded-full bg-[#66AC6E] text-white flex items-center justify-center shrink-0">
+                      <Check size={13} strokeWidth={3} />
+                    </div>
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        {/* NAVIGASI SEBELUMNYA / SELANJUTNYA & SELESAI */}
+        <div className="flex items-center justify-between gap-3">
+          <button
+            onClick={() => setCurrentIdx((p) => Math.max(0, p - 1))}
+            disabled={currentIdx === 0}
+            className="flex items-center gap-2 bg-white hover:bg-gray-100 text-gray-700 font-bold py-3 px-5 sm:px-6 rounded-2xl transition border border-gray-200 disabled:opacity-40 disabled:hover:bg-white text-sm"
+          >
+            <ChevronLeft size={18} />
+            Sebelumnya
+          </button>
+
+          {currentIdx === totalQuestions - 1 ? (
+            <button
+              onClick={calculateScore}
+              disabled={answeredCount === 0}
+              className="flex items-center gap-2 bg-gradient-to-r from-yellow-400 to-[#E3B214] hover:from-yellow-500 hover:to-yellow-600 text-gray-900 font-extrabold py-3 px-6 sm:px-8 rounded-2xl transition shadow-lg hover:scale-105 active:scale-95 text-sm sm:text-base disabled:opacity-50"
+            >
+              <Trophy size={18} />
+              Lihat Skor Kuis!
+            </button>
+          ) : (
+            <button
+              onClick={() => setCurrentIdx((p) => Math.min(totalQuestions - 1, p + 1))}
+              className="flex items-center gap-2 bg-[#66AC6E] hover:bg-green-700 text-white font-bold py-3 px-6 sm:px-7 rounded-2xl transition shadow-md hover:scale-105 active:scale-95 text-sm"
+            >
+              Selanjutnya
+              <ChevronRight size={18} />
+            </button>
+          )}
+        </div>
       </div>
     </div>
   );

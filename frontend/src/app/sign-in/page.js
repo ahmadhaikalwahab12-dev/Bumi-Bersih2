@@ -153,9 +153,13 @@ export default function SignIn() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 onKeyDown={handleKeyDown}
+                onCopy={(e) => e.preventDefault()}
+                onCut={(e) => e.preventDefault()}
+                onContextMenu={(e) => e.preventDefault()}
+                autoComplete="current-password"
                 placeholder="••••••••"
                 disabled={isLoading}
-                className="w-full px-4 py-2.5 sm:py-3 rounded-xl bg-white text-sm outline-none focus:ring-2 focus:ring-[#F1C40F] pr-11 disabled:opacity-60"
+                className="w-full px-4 py-2.5 sm:py-3 rounded-xl bg-white text-sm outline-none focus:ring-2 focus:ring-[#F1C40F] pr-11 disabled:opacity-60 select-none"
               />
               <button
                 type="button"

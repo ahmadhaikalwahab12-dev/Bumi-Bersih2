@@ -22,33 +22,85 @@ export default function MyCraftsPage() {
   const [deletingId, setDeletingId] = useState(null);
 
   useEffect(() => {
-    if (!auth) {
-      setIsLoading(false);
-      return;
+    let unsub = null;
+
+    // 1. Cek Firebase auth
+    if (auth) {
+      unsub = onAuthStateChanged(auth, (u) => {
+        if (u) {
+          setUser(u);
+          fetchMyPosts(u.uid, u.email);
+        }
+      });
     }
-    const unsub = onAuthStateChanged(auth, (u) => {
-      setUser(u);
-      if (u) fetchMyPosts(u.uid);
-      else setIsLoading(false);
-    });
-    return () => unsub();
+
+    // 2. Cek Session API (untuk user email/password dan backup Google login)
+    fetch("/api/user/me", { credentials: "include" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data && (data.id || data.email)) {
+          setUser((prev) => prev || { uid: data.id?.toString(), email: data.email, displayName: data.name });
+          fetchMyPosts(data.id?.toString(), data.email);
+        } else if (!auth) {
+          setIsLoading(false);
+        }
+      })
+      .catch(() => {
+        setIsLoading(false);
+      });
+
+    return () => {
+      if (unsub) unsub();
+    };
   }, []);
 
-  const fetchMyPosts = async (uid) => {
+  const fetchMyPosts = async (uid, email) => {
     setIsLoading(true);
+    let remotePosts = [];
     try {
-      const q = query(
-        collection(db, "recycle-crafts"),
-        where("authorId", "==", uid),
-        orderBy("createdAt", "desc")
-      );
-      const snap = await getDocs(q);
-      setPosts(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
+      if (db && uid) {
+        const q = query(
+          collection(db, "recycle-crafts"),
+          where("authorId", "==", uid),
+          orderBy("createdAt", "desc")
+        );
+        const snap = await getDocs(q);
+        remotePosts = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+      }
     } catch (err) {
-      console.error(err);
-    } finally {
-      setIsLoading(false);
+      console.warn("Firestore my-posts fallback to local:", err);
     }
+
+    // Ambil juga karya dari localStorage yang dibuat user ini
+    let localPosts = [];
+    try {
+      const saved = localStorage.getItem("bumi_bersih_local_crafts");
+      if (saved) {
+        const allLocal = JSON.parse(saved);
+        localPosts = allLocal.filter(
+          (p) =>
+            p.authorId === uid ||
+            (email && p.authorEmail === email) ||
+            p.authorId === "guest"
+        );
+      }
+    } catch (e) {
+      console.error(e);
+    }
+
+    // Gabungkan & deduplikasi berdasarkan ID
+    const combined = [...remotePosts, ...localPosts];
+    const unique = [];
+    const seen = new Set();
+    combined.forEach((item) => {
+      if (!seen.has(item.id)) {
+        seen.add(item.id);
+        unique.push(item);
+      }
+    });
+
+    setPosts(unique);
+    setIsLoading(false);
   };
 
   const handleEdit = (post) => {
@@ -84,7 +136,19 @@ export default function MyCraftsPage() {
 
   const confirmDelete = async () => {
     try {
-      await deleteDoc(doc(db, "recycle-crafts", deletingId));
+      if (db && !deletingId.startsWith("craft-custom-")) {
+        await deleteDoc(doc(db, "recycle-crafts", deletingId));
+      }
+      // Hapus juga dari localStorage jika ada
+      try {
+        const saved = localStorage.getItem("bumi_bersih_local_crafts");
+        if (saved) {
+          const list = JSON.parse(saved).filter((p) => p.id !== deletingId);
+          localStorage.setItem("bumi_bersih_local_crafts", JSON.stringify(list));
+        }
+      } catch (e) {
+        console.error(e);
+      }
       setPosts((prev) => prev.filter((p) => p.id !== deletingId));
       setShowDeleteModal(false);
     } catch (err) {
