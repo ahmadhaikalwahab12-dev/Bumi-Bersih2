@@ -3,7 +3,9 @@
 import React, { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Camera } from "lucide-react";
+import { Camera, User } from "lucide-react";
+import { auth } from "@/lib/firebase";
+import { onAuthStateChanged, updateProfile as updateFirebaseProfile } from "firebase/auth";
 
 export default function ProfileEditPage() {
   const [username, setUsername] = useState("");
@@ -11,32 +13,66 @@ export default function ProfileEditPage() {
   const [profileImage, setProfileImage] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [currentUser, setCurrentUser] = useState(null);
 
-  /* 🔹 LOAD PROFILE DARI PRISMA */
+  /* 🔹 LOAD PROFILE DARI PRISMA / FIREBASE */
   useEffect(() => {
+    let isMounted = true;
+
     const loadProfile = async () => {
+      let found = false;
       try {
         const res = await fetch("/api/user/me", {
           credentials: "include",
           cache: "no-store",
         });
 
-        if (!res.ok) throw new Error("Unauthorized");
-
-        const data = await res.json();
-
-        setUsername(data.username || "");
-        setEmail(data.email || "");
-        setProfileImage(data.avatar || null); // ✅ FIX FIELD
+        if (res.ok) {
+          const data = await res.json();
+          if (isMounted && data && data.email) {
+            setUsername(data.username || data.name || data.email.split("@")[0] || "");
+            setEmail(data.email || "");
+            setProfileImage(data.avatar || null);
+            setCurrentUser(data);
+            found = true;
+          }
+        }
       } catch (error) {
-        console.error("Load profile error:", error);
-        window.location.href = "/sign-in";
-      } finally {
-        setLoading(false);
+        console.warn("Load profile server error:", error);
+      }
+
+      if (!found && auth) {
+        onAuthStateChanged(auth, async (fbUser) => {
+          if (!isMounted) return;
+          if (fbUser) {
+            setUsername(fbUser.displayName || fbUser.email?.split("@")[0] || "Sobat Bumi");
+            setEmail(fbUser.email || "");
+            setProfileImage(fbUser.photoURL || null);
+            setCurrentUser(fbUser);
+
+            // Sync token ke server
+            try {
+              const token = await fbUser.getIdToken();
+              await fetch("/api/auth/session", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ token }),
+                credentials: "include",
+              });
+            } catch {}
+          }
+          setLoading(false);
+        });
+      } else {
+        if (isMounted) setLoading(false);
       }
     };
 
     loadProfile();
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   /* 🔹 HANDLE IMAGE (BASE64 / URL) */
@@ -77,6 +113,28 @@ export default function ProfileEditPage() {
     return (
       <div className="min-h-screen flex items-center justify-center">
         Loading profile...
+      </div>
+    );
+  }
+
+  if (!currentUser && !email) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 pt-20">
+        <div className="bg-white rounded-3xl p-8 max-w-md w-full shadow-lg border border-gray-100 text-center">
+          <div className="w-16 h-16 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center mx-auto mb-4">
+            <User size={30} />
+          </div>
+          <h2 className="text-xl font-bold text-gray-800 mb-2">Silakan Login Terlebih Dahulu</h2>
+          <p className="text-sm text-gray-500 mb-6 leading-relaxed">
+            Anda harus masuk ke akun Bumi Bersih untuk dapat melihat dan mengedit profil.
+          </p>
+          <Link
+            href="/sign-in"
+            className="block w-full bg-[#66AC6E] hover:bg-green-700 text-white font-bold py-3 rounded-xl transition shadow-md text-sm"
+          >
+            Masuk ke Akun
+          </Link>
+        </div>
       </div>
     );
   }

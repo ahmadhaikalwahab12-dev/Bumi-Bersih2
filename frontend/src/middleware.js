@@ -1,28 +1,7 @@
 import { NextResponse } from "next/server";
 
-// Daftar rute terproteksi yang mewajibkan pengguna login
-const PROTECTED_ROUTES = [
-  "/profile",
-  "/edit-profile",
-  "/my-crafts",
-  "/manage-fanwork",
-  "/fanwork-liked",
-];
-
 export function middleware(request) {
-  const { pathname } = request.nextUrl;
-  const session = request.cookies.get("session")?.value;
-
-  // Cek apakah rute saat ini membutuhkan autentikasi
-  const isProtected = PROTECTED_ROUTES.some((route) => pathname.startsWith(route));
-
-  if (isProtected && !session) {
-    const signInUrl = new URL("/sign-in", request.url);
-    signInUrl.searchParams.set("redirect", pathname);
-    return NextResponse.redirect(signInUrl);
-  }
-
-  // Lanjutkan request dengan response header keamanan tambahan
+  // Terapkan response header keamanan enterprise pada semua request
   const response = NextResponse.next();
   response.headers.set("X-Frame-Options", "SAMEORIGIN");
   response.headers.set("X-Content-Type-Options", "nosniff");
