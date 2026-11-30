@@ -78,7 +78,6 @@ export default function Fanwork() {
               {/* Card 1 */}
               <div className="bg-green-50/60 border border-green-100 rounded-2xl p-5 flex flex-col justify-between">
                 <div>
-                  <div className="text-2xl mb-2">🎨</div>
                   <h3 className="font-bold text-gray-900 text-base mb-1.5">1. Apa yang Bisa Diunggah?</h3>
                   <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
                     Ilustrasi digital, lukisan manual, poster kampanye lingkungan, komik edukasi, atau foto karya daur ulang maskot Fora & Fana.
@@ -92,7 +91,6 @@ export default function Fanwork() {
               {/* Card 2 */}
               <div className="bg-yellow-50/60 border border-yellow-100 rounded-2xl p-5 flex flex-col justify-between">
                 <div>
-                  <div className="text-2xl mb-2">❤️</div>
                   <h3 className="font-bold text-gray-900 text-base mb-1.5">2. Apresiasi Komunitas</h3>
                   <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
                     Beri tanda suka (Like) pada karya yang kamu kagumi dan tuliskan komentar positif untuk menyemangati kreator lainnya.
@@ -106,7 +104,6 @@ export default function Fanwork() {
               {/* Card 3 */}
               <div className="bg-blue-50/60 border border-blue-100 rounded-2xl p-5 flex flex-col justify-between">
                 <div>
-                  <div className="text-2xl mb-2">📁</div>
                   <h3 className="font-bold text-gray-900 text-base mb-1.5">3. Manajemen Karyamu</h3>
                   <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
                     Karya yang telah kamu publikasikan dapat dipantau, diedit, atau dikelola kapan saja lewat menu &ldquo;Kelola Fanwork&rdquo;.
@@ -156,14 +153,14 @@ export default function Fanwork() {
 
       {/* SECTION GALERI FANWORK KOMUNITAS */}
       <section className="pb-16 px-4">
-        <div className="max-w-5xl mx-auto">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4 pb-2 border-b border-gray-200">
+        <div className="max-w-6xl mx-auto">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6 pb-3 border-b border-gray-200">
             <div>
-              <h2 className="text-2xl font-extrabold text-gray-800">
+              <h2 className="text-2xl sm:text-3xl font-extrabold text-gray-900">
                 Eksplorasi Karya <span className="text-[#66AC6E]">Sobat Bumi</span>
               </h2>
-              <p className="text-gray-500 text-xs sm:text-sm">
-                Lihat ide dan kreativitas teman-teman lainnya seputar maskot dan gerakan lingkungan
+              <p className="text-gray-500 text-xs sm:text-sm mt-0.5">
+                Galeri seni dan kreasi inspiratif dari pejuang lingkungan Bumi Bersih di seluruh Indonesia
               </p>
             </div>
           </div>
