@@ -3,11 +3,14 @@
 import { useState, useRef } from "react";
 import Image from "next/image";
 import Notifikasi from "./Notifikasi";
+import { optimizeImageForUpload } from "@/lib/imageUpload";
+import { auth } from "@/lib/firebase";
 
 export default function UploadFanwork({ onClose, onSuccess }) {
   const [title, setTitle] = useState("");
   const [desc, setDesc] = useState("");
   const [file, setFile] = useState(null);
+  const [rawSizeMB, setRawSizeMB] = useState(0);
   const [preview, setPreview] = useState(null);
   const [isAgree, setIsAgree] = useState(false);
   const [alert, setAlert] = useState({ type: "", message: "" });
@@ -16,13 +19,12 @@ export default function UploadFanwork({ onClose, onSuccess }) {
 
   const fileInputRef = useRef(null);
 
-  const handleFileChange = (e) => {
+  const handleFileChange = async (e) => {
     const selectedFile = e.target.files?.[0];
-
     if (!selectedFile) return;
 
-    const allowedTypes = ["image/jpeg", "image/png", "image/gif", "image/webp"];
-    if (!allowedTypes.includes(selectedFile.type)) {
+    const allowedTypes = ["image/jpeg", "image/jpg", "image/png", "image/gif", "image/webp"];
+    if (!allowedTypes.includes(selectedFile.type.toLowerCase())) {
       setAlert({
         type: "error",
         message: "Format tidak didukung. Gunakan JPG, PNG, GIF, atau WEBP",
@@ -38,14 +40,36 @@ export default function UploadFanwork({ onClose, onSuccess }) {
       return;
     }
 
-    setFile(selectedFile);
+    setRawSizeMB((selectedFile.size / 1024 / 1024).toFixed(2));
     setAlert({ type: "", message: "" });
 
-    const reader = new FileReader();
-    reader.onloadend = () => {
-      setPreview(reader.result);
-    };
-    reader.readAsDataURL(selectedFile);
+    try {
+      // Optimasi gambar otomatis di browser agar cepat diunggah & tidak terkena limit payload server
+      const { file: optimizedFile, dataUrl } = await optimizeImageForUpload(selectedFile, 1400, 0.82);
+      setFile(optimizedFile);
+      setPreview(dataUrl);
+    } catch (err) {
+      setAlert({
+        type: "error",
+        message: err.message || "Gagal memproses gambar",
+      });
+    }
+  };
+
+  const syncFirebaseSessionIfAvailable = async () => {
+    if (!auth?.currentUser) return false;
+    try {
+      const token = await auth.currentUser.getIdToken(true);
+      const res = await fetch("/api/auth/session", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token }),
+        credentials: "include",
+      });
+      return res.ok;
+    } catch {
+      return false;
+    }
   };
 
   const handleUpload = async () => {
@@ -73,22 +97,38 @@ export default function UploadFanwork({ onClose, onSuccess }) {
     setAlert({ type: "", message: "" });
 
     try {
-      const formData = new FormData();
-      formData.append("title", title.trim());
-      formData.append("description", desc.trim());
-      formData.append("image", file);
+      const sendUploadRequest = async () => {
+        const formData = new FormData();
+        formData.append("title", title.trim());
+        formData.append("description", desc.trim());
+        formData.append("image", file);
 
-      const res = await fetch("/api/fanworks", {
-        method: "POST",
-        body: formData,
-        credentials: "include",
-      });
+        return fetch("/api/fanworks", {
+          method: "POST",
+          body: formData,
+          credentials: "include",
+        });
+      };
+
+      let res = await sendUploadRequest();
+
+      // Jika sesi server kedaluwarsa padahal user masih login Firebase, sinkronkan ulang otomatis lalu coba upload ulang
+      if (res.status === 401 && auth?.currentUser) {
+        const synced = await syncFirebaseSessionIfAvailable();
+        if (synced) {
+          res = await sendUploadRequest();
+        }
+      }
 
       let data = null;
       try {
         data = await res.json();
-      } catch (e) {
-        throw new Error("Server tidak mengembalikan JSON");
+      } catch {
+        throw new Error(
+          res.status === 413
+            ? "Ukuran gambar terlalu besar untuk server. Pilih gambar lain atau coba perkecil ukurannya."
+            : "Terjadi gangguan pada server saat memproses unggahan."
+        );
       }
 
       if (!res.ok) {
@@ -100,7 +140,7 @@ export default function UploadFanwork({ onClose, onSuccess }) {
 
       setAlert({
         type: "success",
-        message: "🎉 Karya berhasil diunggah!",
+        message: "Karya berhasil diunggah!",
       });
 
       setShowNotif(true);
@@ -118,7 +158,7 @@ export default function UploadFanwork({ onClose, onSuccess }) {
 
       setTimeout(() => {
         onClose?.();
-      }, 2000);
+      }, 1500);
     } catch (err) {
       console.error("Upload error:", err);
       setAlert({
@@ -132,10 +172,10 @@ export default function UploadFanwork({ onClose, onSuccess }) {
 
   return (
     <>
-      <Notifikasi show={showNotif} message="🎉 Karya berhasil diupload!" />
+      <Notifikasi show={showNotif} message="Karya berhasil diupload!" />
 
       <div className="fixed inset-0 bg-black/50 z-50 flex justify-center items-center px-4">
-        <div className="bg-[#6EAD75] w-full max-w-2xl rounded-3xl shadow-xl p-10 relative max-h-[90vh] overflow-y-auto">
+        <div className="bg-[#6EAD75] w-full max-w-2xl rounded-3xl shadow-xl p-6 sm:p-10 relative max-h-[90vh] overflow-y-auto">
           <button
             onClick={onClose}
             disabled={loading}
@@ -146,9 +186,9 @@ export default function UploadFanwork({ onClose, onSuccess }) {
 
           {alert.message && (
             <div
-              className={`mb-6 px-4 py-3 rounded-lg text-center font-semibold ${
+              className={`mb-6 px-4 py-3 rounded-lg text-center font-semibold text-sm ${
                 alert.type === "success"
-                  ? "bg-green-600 text-white"
+                  ? "bg-green-700 text-white"
                   : "bg-red-500 text-white"
               }`}
             >
@@ -156,25 +196,25 @@ export default function UploadFanwork({ onClose, onSuccess }) {
             </div>
           )}
 
-          <h1 className="text-center text-4xl font-bold text-white mb-10">
+          <h1 className="text-center text-3xl sm:text-4xl font-bold text-white mb-8">
             Unggah <span className="text-[#E3B214]">Karya</span>
           </h1>
 
-          <div className="space-y-6">
+          <div className="space-y-5">
             <div>
               <label className="text-sm font-semibold text-white">
                 Judul fanwork <span className="text-[#E3B214]">*</span>
               </label>
               <input
                 type="text"
-                className="mt-2 w-full px-4 py-3 rounded-lg bg-white outline-none focus:ring-2 focus:ring-[#E3B214] transition"
+                className="mt-2 w-full px-4 py-3 rounded-lg bg-white text-gray-800 outline-none focus:ring-2 focus:ring-[#E3B214] transition"
                 placeholder="Ketik di sini..."
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 disabled={loading}
-                maxLength={200}
+                maxLength={150}
               />
-              <p className="text-xs text-white/70 mt-1">{title.length}/200 karakter</p>
+              <p className="text-xs text-white/80 mt-1">{title.length}/150 karakter</p>
             </div>
 
             <div>
@@ -182,26 +222,26 @@ export default function UploadFanwork({ onClose, onSuccess }) {
                 Deskripsi fanwork <span className="text-[#E3B214]">*</span>
               </label>
               <textarea
-                className="mt-2 w-full px-4 py-3 rounded-lg bg-white h-32 resize-none outline-none focus:ring-2 focus:ring-[#E3B214] transition"
+                className="mt-2 w-full px-4 py-3 rounded-lg bg-white text-gray-800 h-28 resize-none outline-none focus:ring-2 focus:ring-[#E3B214] transition"
                 placeholder="Ketik di sini..."
                 value={desc}
                 onChange={(e) => setDesc(e.target.value)}
                 disabled={loading}
                 maxLength={1000}
               />
-              <p className="text-xs text-white/70 mt-1">{desc.length}/1000 karakter</p>
+              <p className="text-xs text-white/80 mt-1">{desc.length}/1000 karakter</p>
             </div>
 
             <div>
               <label className="text-sm font-semibold text-white">
                 Gambar fanwork <span className="text-[#E3B214]">*</span>
               </label>
-              <p className="text-xs text-white/80 mt-1">
-                Maksimal 12MB (JPG, PNG, GIF, WEBP)
+              <p className="text-xs text-white/85 mt-1">
+                Maksimal 20MB (JPG, PNG, GIF, WEBP)
               </p>
 
               {preview ? (
-                <div className="mt-3 relative rounded-xl overflow-hidden">
+                <div className="mt-3 relative rounded-xl overflow-hidden bg-white/10">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={preview}
@@ -221,21 +261,21 @@ export default function UploadFanwork({ onClose, onSuccess }) {
                   >
                     Hapus
                   </button>
-                  <div className="absolute bottom-2 left-2 bg-black/60 text-white px-3 py-1 rounded-lg text-xs">
-                    {file?.name} ({(file?.size / 1024 / 1024).toFixed(2)} MB)
+                  <div className="absolute bottom-2 left-2 bg-black/65 text-white px-3 py-1 rounded-lg text-xs">
+                    {file?.name} (Asli: {rawSizeMB} MB &rarr; Siap upload: {(file?.size / 1024).toFixed(0)} KB)
                   </div>
                 </div>
               ) : (
                 <div
                   onClick={() => !loading && fileInputRef.current?.click()}
-                  className={`mt-3 border-2 border-dashed border-white rounded-xl bg-white/40 h-40 flex flex-col justify-center items-center transition ${
+                  className={`mt-3 border-2 border-dashed border-white rounded-xl bg-white/30 h-40 flex flex-col justify-center items-center transition ${
                     loading
                       ? "cursor-not-allowed opacity-50"
-                      : "cursor-pointer hover:bg-white/50"
+                      : "cursor-pointer hover:bg-white/40"
                   }`}
                 >
                   <Image src="/icon/upfan.svg" alt="upload" width={50} height={50} />
-                  <p className="text-white/90 text-sm mt-2">Klik untuk pilih gambar</p>
+                  <p className="text-white/95 text-sm mt-2 font-medium">Klik untuk pilih gambar (Maks 20MB)</p>
                 </div>
               )}
 
@@ -257,25 +297,19 @@ export default function UploadFanwork({ onClose, onSuccess }) {
                 disabled={loading}
                 className="mr-3 mt-1 accent-[#E3B214] w-4 h-4 cursor-pointer"
               />
-              <p className="text-xs text-white">
+              <p className="text-xs text-white leading-relaxed">
                 Dengan melanjutkan, anda setuju dengan{" "}
-                <a href="#" className="underline font-semibold">
-                  Kebijakan Publikasi
-                </a>{" "}
-                serta{" "}
-                <a href="#" className="underline font-semibold">
-                  Syarat dan Ketentuan
-                </a>
-                .
+                <span className="underline font-semibold">Kebijakan Publikasi</span> serta{" "}
+                <span className="underline font-semibold">Syarat dan Ketentuan</span>.
               </p>
             </div>
 
             <button
               onClick={handleUpload}
               disabled={!isAgree || loading}
-              className={`mt-6 w-full py-3 font-bold text-lg rounded-lg transition-all ${
+              className={`mt-4 w-full py-3 font-bold text-lg rounded-lg transition-all ${
                 isAgree && !loading
-                  ? "bg-[#E3B214] hover:bg-[#c99b0f] text-white shadow-lg hover:shadow-xl transform hover:-translate-y-0.5"
+                  ? "bg-[#E3B214] hover:bg-[#c99b0f] text-white shadow-lg hover:shadow-xl"
                   : "bg-gray-400 text-gray-200 cursor-not-allowed"
               }`}
             >

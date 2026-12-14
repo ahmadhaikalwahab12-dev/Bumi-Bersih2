@@ -7,10 +7,45 @@ import { v2 as cloudinary } from "cloudinary";
 import { getSessionUser } from "@/lib/session";
 
 cloudinary.config({
-  cloud_name: process.env.CLOUDINARY_CLOUD_NAME || process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "dy7l3kh9s",
-  api_key: process.env.CLOUDINARY_API_KEY || "9466959537995211",
-  api_secret: process.env.CLOUDINARY_API_SECRET || "6AN-csGoop24YEjyhu_hfpHsB-s",
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME || process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME || "",
+  api_key: process.env.CLOUDINARY_API_KEY || "",
+  api_secret: process.env.CLOUDINARY_API_SECRET || "",
 });
+
+const ALLOWED_MIME_TYPES = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/jpg"];
+const MAX_FILE_SIZE = 20 * 1024 * 1024; // 20 MB
+
+async function uploadImageSafe(buffer, mimeType, folder) {
+  const hasCloudinaryCreds =
+    Boolean(process.env.CLOUDINARY_CLOUD_NAME || process.env.NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME) &&
+    Boolean(process.env.CLOUDINARY_API_KEY) &&
+    Boolean(process.env.CLOUDINARY_API_SECRET);
+
+  if (hasCloudinaryCreds) {
+    try {
+      const uploadResult = await new Promise((resolve, reject) => {
+        cloudinary.uploader
+          .upload_stream(
+            { folder, resource_type: "image" },
+            (error, result) => {
+              if (error) reject(error);
+              else resolve(result);
+            }
+          )
+          .end(buffer);
+      });
+      if (uploadResult?.secure_url) {
+        return uploadResult.secure_url;
+      }
+    } catch (cloudErr) {
+      console.warn("Cloudinary upload failed, falling back to Data URI:", cloudErr?.message || cloudErr);
+    }
+  }
+
+  // Fallback aman: simpan sebagai Data URI (terkompresi dari sisi klien agar cepat & bekerja di Vercel/Local tanpa butuh Cloudinary aktif)
+  const safeMime = ALLOWED_MIME_TYPES.includes(mimeType.toLowerCase()) ? mimeType : "image/jpeg";
+  return `data:${safeMime};base64,${buffer.toString("base64")}`;
+}
 
 /* =========================
    GET FANWORKS
@@ -53,6 +88,10 @@ export async function GET(req) {
       include: {
         user: { select: { id: true, name: true } },
         _count: { select: { likes: true, comments: true } },
+        comments: {
+          include: { user: { select: { id: true, name: true } } },
+          orderBy: { createdAt: "desc" },
+        },
       },
       orderBy: { createdAt: "desc" },
     });
@@ -92,46 +131,31 @@ export async function POST(req) {
       );
     }
 
-    // Validasi format file gambar
-    const allowedMimeTypes = ["image/jpeg", "image/png", "image/webp", "image/gif", "image/jpg"];
-    if (!allowedMimeTypes.includes(image.type.toLowerCase())) {
+    if (!ALLOWED_MIME_TYPES.includes(image.type.toLowerCase())) {
       return NextResponse.json(
-        { success: false, message: "Format gambar tidak didukung. Harap unggah format JPG, PNG, atau WEBP." },
+        { success: false, message: "Format gambar tidak didukung. Harap unggah format JPG, PNG, GIF, atau WEBP." },
         { status: 400 }
       );
     }
 
-    // Batasan upload maksimal 20 MB
-    if (image.size > 20 * 1024 * 1024) {
+    if (image.size > MAX_FILE_SIZE) {
       return NextResponse.json(
         { success: false, message: "Ukuran file melebihi batas maksimal 20MB" },
         { status: 400 }
       );
     }
 
-    // Sanitasi teks judul dan deskripsi
     const cleanTitle = String(title).trim().slice(0, 150);
     const cleanDesc = String(description).trim().slice(0, 1500);
 
     const buffer = Buffer.from(await image.arrayBuffer());
-
-    const uploadResult = await new Promise((resolve, reject) => {
-      cloudinary.uploader
-        .upload_stream(
-          { folder: "fanworks", resource_type: "image" },
-          (error, result) => {
-            if (error) reject(error);
-            else resolve(result);
-          }
-        )
-        .end(buffer);
-    });
+    const finalImageUrl = await uploadImageSafe(buffer, image.type, "fanworks");
 
     const fanwork = await prisma.fanwork.create({
       data: {
         title: cleanTitle,
         description: cleanDesc,
-        imageUrl: uploadResult.secure_url,
+        imageUrl: finalImageUrl,
         imageSize: image.size,
         imageType: image.type,
         isPublished: true,
@@ -141,10 +165,14 @@ export async function POST(req) {
       include: {
         user: { select: { id: true, name: true } },
         _count: { select: { likes: true, comments: true } },
+        comments: {
+          include: { user: { select: { id: true, name: true } } },
+          orderBy: { createdAt: "desc" },
+        },
       },
     });
 
-    return NextResponse.json({ success: true, data: fanwork });
+    return NextResponse.json({ success: true, data: fanwork }, { status: 201 });
   } catch (error) {
     console.error("POST FANWORK ERROR:", error);
     return NextResponse.json(
@@ -200,26 +228,29 @@ export async function PUT(req) {
     const description = formData.get("description");
     const image = formData.get("image");
 
+    const cleanTitle = title ? String(title).trim().slice(0, 150) : existing.title;
+    const cleanDesc = description ? String(description).trim().slice(0, 1500) : existing.description;
+
     let imageUrl = existing.imageUrl;
     let imageSize = existing.imageSize;
     let imageType = existing.imageType;
 
     if (image && image instanceof File && image.size > 0) {
+      if (!ALLOWED_MIME_TYPES.includes(image.type.toLowerCase())) {
+        return NextResponse.json(
+          { success: false, message: "Format gambar tidak didukung." },
+          { status: 400 }
+        );
+      }
+      if (image.size > MAX_FILE_SIZE) {
+        return NextResponse.json(
+          { success: false, message: "Ukuran file maksimal 20MB." },
+          { status: 400 }
+        );
+      }
+
       const buffer = Buffer.from(await image.arrayBuffer());
-
-      const uploadResult = await new Promise((resolve, reject) => {
-        cloudinary.uploader
-          .upload_stream(
-            { folder: "fanworks", resource_type: "image" },
-            (error, result) => {
-              if (error) reject(error);
-              else resolve(result);
-            }
-          )
-          .end(buffer);
-      });
-
-      imageUrl = uploadResult.secure_url;
+      imageUrl = await uploadImageSafe(buffer, image.type, "fanworks");
       imageSize = image.size;
       imageType = image.type;
     }
@@ -227,8 +258,8 @@ export async function PUT(req) {
     const updated = await prisma.fanwork.update({
       where: { id: fanworkId },
       data: {
-        title,
-        description,
+        title: cleanTitle,
+        description: cleanDesc,
         imageUrl,
         imageSize,
         imageType,

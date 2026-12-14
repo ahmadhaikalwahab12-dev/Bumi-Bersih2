@@ -1,13 +1,158 @@
 "use client";
-import React from "react";
+import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { PlayCircle, ExternalLink } from "lucide-react";
+
+const TUTORIAL_VIDEOS = [
+  {
+    id: "pdDs1bWLKsM",
+    title: "Pot Tanaman dari Botol Bekas",
+    channel: "Crafty BOB",
+    category: "Botol Plastik",
+    steps: [
+      "Potong bagian bawah botol plastik sesuai tinggi pot yang diinginkan.",
+      "Buat lubang kecil di bagian dasar untuk aliran air.",
+      "Isi dengan tanah dan tanam bibit tanaman favoritmu.",
+    ],
+  },
+  {
+    id: "bupvkGiKBt0",
+    title: "Wadah Serbaguna dari Kardus Bekas",
+    channel: "Titiz Craft",
+    category: "Kardus & Kertas",
+    steps: [
+      "Potong kardus sesuai ukuran kotak penyimpanan yang diinginkan.",
+      "Rekatkan sisi-sisinya menggunakan lem tembak agar kokoh.",
+      "Lapisi dengan kertas kado atau hias sesuai selera.",
+    ],
+  },
+  {
+    id: "rcw0ch2fxn8",
+    title: "Tas Ramah Lingkungan dari Kaos Lama",
+    channel: "Amenia Vellina",
+    category: "Kain & Kaleng",
+    steps: [
+      "Gunting bagian lengan dan kerah leher kaos bekas.",
+      "Buat potongan rumbai di bagian bawah lalu ikat rapat.",
+      "Tas belanja ramah lingkungan siap dipakai tanpa dijahit!",
+    ],
+  },
+  {
+    id: "ek9grXhaEZQ",
+    title: "3 Ide Kreatif Botol Plastik & Kardus",
+    channel: "RiriZ DIY",
+    category: "Botol Plastik",
+    steps: [
+      "Siapkan botol plastik bekas, kardus, gunting, dan lem tembak.",
+      "Bentuk potongan botol menjadi wadah pensil dan organizer meja.",
+      "Tambahkan alas kardus dan pita hias untuk hasil estetik.",
+    ],
+  },
+  {
+    id: "peZt7THk5nY",
+    title: "Kerajinan Daur Ulang Botol & Kertas Kado",
+    channel: "Elnita Note",
+    category: "Botol Plastik",
+    steps: [
+      "Bersihkan botol air mineral dan potong bagian atasnya.",
+      "Buat pola lingkaran dari kardus sebagai penutup atau alas.",
+      "Balut permukaan dengan kertas hias agar rapi dan menarik.",
+    ],
+  },
+  {
+    id: "isapZhzPyDM",
+    title: "Organizer Meja dari Barang Bekas",
+    channel: "Handcraft Indro",
+    category: "Kardus & Kertas",
+    steps: [
+      "Gabungkan potongan botol plastik dan sekat kardus tebal.",
+      "Susun beberapa ruang sekat untuk menyimpan alat tulis.",
+      "Cat atau lapisi permukaan luar dengan kertas bermotif.",
+    ],
+  },
+  {
+    id: "zDvTlPqj8Ik",
+    title: "Bunga Hias dari Tutup Botol & Kardus",
+    channel: "Vetty Ayu - DIY",
+    category: "Botol Plastik",
+    steps: [
+      "Kumpulkan tutup botol plastik warna-warni yang sudah dicuci.",
+      "Susun membentuk kelopak bunga di atas papan kardus berlapis.",
+      "Tambahkan batang kertas dan daun sebagai hiasan dinding.",
+    ],
+  },
+  {
+    id: "WPx7goJqXYY",
+    title: "Kreasi Unik Botol Plastik untuk Sekolah",
+    channel: "Handcraft Indro",
+    category: "Botol Plastik",
+    steps: [
+      "Potong botol plastik menjadi dua bagian dengan cutter rapi.",
+      "Lapisi bagian tepi agar aman dan tidak tajam saat disentuh.",
+      "Hias menjadi celengan atau wadah alat tulis yang unik.",
+    ],
+  },
+  {
+    id: "OkgNxrKVd0Y",
+    title: "Tempat Tisu Cantik dari Kardus & Botol",
+    channel: "Lista Tsurayya",
+    category: "Kardus & Kertas",
+    steps: [
+      "Buat rangka kotak tisu dari kardus bekas berukuran standar.",
+      "Lubangi bagian atas sebagai jalur keluar lembar tisu.",
+      "Tambahkan aksen dekoratif dari potongan botol plastik dan tali.",
+    ],
+  },
+  {
+    id: "4OeyIvtItys",
+    title: "Rak Gantung Serbaguna dari Botol Plastik",
+    channel: "Lista Tsurayya",
+    category: "Botol Plastik",
+    steps: [
+      "Potong beberapa botol plastik dengan tinggi yang seragam.",
+      "Tempelkan pada papan kardus berlapis menggunakan lem kuat.",
+      "Pasang tali gantung untuk ditempatkan di dinding kamar atau dapur.",
+    ],
+  },
+  {
+    id: "ZCXnP-DkjiA",
+    title: "12 Ide Kreatif Botol, Kardus & Kaleng Bekas",
+    channel: "Creative Crafts",
+    category: "Kain & Kaleng",
+    steps: [
+      "Cuci bersih kaleng bekas makanan dan keringkan sepenuhnya.",
+      "Balut bagian luar kaleng menggunakan kain perca atau tali rami.",
+      "Gunakan sebagai pot mini, tempat sendok, atau tempat kuas.",
+    ],
+  },
+  {
+    id: "2SoROsYQPeE",
+    title: "Kompilasi Kreasi Terbaik Barang Bekas",
+    channel: "Creative Crafts",
+    category: "Kain & Kaleng",
+    steps: [
+      "Pilih limbah rumah tangga bersih seperti kaleng, botol, atau kardus.",
+      "Ikuti teknik pemotongan dan penyambungan aman sesuai panduan.",
+      "Ubah barang tak terpakai menjadi dekorasi rumah bernilai guna.",
+    ],
+  },
+];
+
+const CATEGORIES = ["Semua", "Botol Plastik", "Kardus & Kertas", "Kain & Kaleng"];
 
 export default function RecycleBay() {
+  const [selectedCategory, setSelectedCategory] = useState("Semua");
+
+  const filteredVideos =
+    selectedCategory === "Semua"
+      ? TUTORIAL_VIDEOS
+      : TUTORIAL_VIDEOS.filter((v) => v.category === selectedCategory);
+
   return (
     <div className="min-h-screen bg-white">
       {/* HERO SECTION 1 */}
-      <section id="recycle-bay" className="pt-28 pb-12 px-4">
+      <section id="recycle-bay" className="pt-28 pb-10 px-4">
         <div className="max-w-5xl mx-auto">
           <div className="bg-[#66AC6E] rounded-3xl shadow-xl p-8 md:p-12 text-white">
             <div className="flex justify-between items-start mb-6">
@@ -26,179 +171,111 @@ export default function RecycleBay() {
 
             <p className="text-lg leading-relaxed mb-4">
               Mulai dari rumah sendiri, kamu bisa berkontribusi untuk menjaga
-              kebersihan lingkungan. Yuk, coba beberapa ide sederhana berikut
-              untuk mendaur ulang barang bekas jadi karya yang berguna!
+              kebersihan lingkungan. Yuk, tonton kumpulan video tutorial langkah
+              demi langkah untuk mendaur ulang barang bekas jadi karya yang berguna!
             </p>
 
             <p className="text-lg leading-relaxed">
-              Coba lihat tumpukan botol plastik itu! Jangan anggap remeh! Di
-              Indonesia banyak sampah numpuk dan bikin bumi sakit. Sampah yang
-              kamu buang itu emas tersembunyi! Dengan sedikit ide kreatif,
-              barang enggak guna bisa jadi sesuatu yang bermanfaat. Yuk, gas
-              reuse, recycle, and re-create!
+              Jangan buang botol plastik, kardus, kaos lama, atau kaleng bekas!
+              Dengan sedikit ide kreatif, barang tak terpakai bisa disulap
+              menjadi barang bermanfaat bernilai tinggi.
             </p>
           </div>
         </div>
       </section>
 
-
-      {/* HERO SECTION 2 — Video Tutorials */}
-      <section className="pb-12 px-4" id="fanwork">
+      {/* FILTER KATEGORI VIDEO */}
+      <section className="pb-8 px-4">
         <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {/* Card Video 1 */}
-            <div className="bg-white rounded-3xl shadow-xl p-0 overflow-hidden border border-gray-200">
-              <div className="bg-[#66AC6E] px-6 pt-6 pb-3 text-white rounded-t-3xl">
-                <h3 className="text-xl font-semibold">
-                  Pot Tanaman dari Botol Bekas
-                </h3>
-                <p className="text-sm opacity-90">Made at Theorem with love</p>
-              </div>
-
-              <div
-                className="relative cursor-pointer"
-                onClick={() =>
-                  window.open(
-                    "https://youtu.be/pdDs1bWLKsM?si=_opwDy4d6_wldaUP",
-                    "_blank"
-                  )
-                }
-              >
-                <iframe
-                  className="w-full aspect-video"
-                  src="https://www.youtube.com/embed/pdDs1bWLKsM"
-                  title="Pot Tanaman dari Botol Bekas"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                ></iframe>
-              </div>
-
-              <div className="p-6">
-                <p className="font-semibold text-lg text-[#66AC6E]">
-                  Cara <span className="text-[#f1c93b]">Pembuatan :</span>
-                </p>
-
-                <ul className="text-gray-700 text-sm mt-2 space-y-1 list-decimal list-inside">
-                  <li>Potong bagian bawah botol plastik.</li>
-                  <li>Buat lubang kecil di bagian dasar untuk aliran air.</li>
-                  <li>Isi dengan tanah dan tanam bibit tanaman favoritmu.</li>
-                </ul>
-
-                <button
-                  onClick={() =>
-                    window.open(
-                      "https://youtu.be/pdDs1bWLKsM?si=_opwDy4d6_wldaUP",
-                      "_blank"
-                    )
-                  }
-                  className="w-full bg-[#E3B214] hover:bg-[#E3B214] text-gray-800 font-semibold py-2.5 rounded-full mt-5"
-                >
-                  Lihat YouTube
-                </button>
-              </div>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <h2 className="text-2xl md:text-3xl font-bold text-[#66AC6E]">
+                Koleksi Video <span className="text-[#E3B214]">Tutorial DIY</span>
+              </h2>
+              <p className="text-gray-600 text-sm mt-1">
+                Menampilkan {filteredVideos.length} dari {TUTORIAL_VIDEOS.length} video panduan daur ulang terverifikasi
+              </p>
             </div>
 
-            {/* Card Video 2 */}
-            <div className="bg-white rounded-3xl shadow-xl p-0 overflow-hidden border border-gray-200">
-              <div className="bg-[#66AC6E] px-6 pt-6 pb-3 text-white rounded-t-3xl">
-                <h3 className="text-xl font-semibold">
-                  Wadah Serbaguna dari Kardus Bekas
-                </h3>
-                <p className="text-sm opacity-90">Made at Theorem with love</p>
-              </div>
-
-              <div
-                className="relative cursor-pointer"
-                onClick={() =>
-                  window.open(
-                    "https://youtu.be/bupvkGiKBt0?si=1bkol8t7zUczn7EF",
-                    "_blank"
-                  )
-                }
-              >
-                <iframe
-                  className="w-full aspect-video"
-                  src="https://www.youtube.com/embed/bupvkGiKBt0"
-                  title="Wadah Serbaguna dari Kardus Bekas"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                ></iframe>
-              </div>
-
-              <div className="p-6">
-                <p className="font-semibold text-lg text-[#66AC6E]">
-                  Cara <span className="text-[#f1c93b]">Pembuatan :</span>
-                </p>
-
-                <ul className="text-gray-700 text-sm mt-2 space-y-1 list-decimal list-inside">
-                  <li>Potong kardus sesuai ukuran yang diinginkan.</li>
-                  <li>Rekatkan sisi-sisinya menggunakan lem.</li>
-                  <li>Hias dengan warna atau pola sesuai selera.</li>
-                </ul>
-
+            <div className="flex flex-wrap gap-2">
+              {CATEGORIES.map((cat) => (
                 <button
-                  onClick={() =>
-                    window.open(
-                      "https://youtu.be/bupvkGiKBt0?si=1bkol8t7zUczn7EF",
-                      "_blank"
-                    )
-                  }
-                  className="w-full bg-[#E3B214] hover:bg-[#f1c93b] text-gray-800 font-semibold py-2.5 rounded-full mt-5"
+                  key={cat}
+                  onClick={() => setSelectedCategory(cat)}
+                  className={`px-4 py-2 rounded-full text-xs sm:text-sm font-semibold transition ${
+                    selectedCategory === cat
+                      ? "bg-[#66AC6E] text-white shadow-md"
+                      : "bg-gray-100 text-gray-700 hover:bg-green-50 hover:text-[#66AC6E]"
+                  }`}
                 >
-                  Lihat YouTube
+                  {cat}
                 </button>
-              </div>
+              ))}
             </div>
+          </div>
+        </div>
+      </section>
 
-            {/* Card Video 3 */}
-            <div className="bg-white rounded-3xl shadow-xl p-0 overflow-hidden border border-gray-200">
-              <div className="bg-[#66AC6E] px-6 pt-6 pb-3 text-white rounded-t-3xl">
-                <h3 className="text-xl font-semibold">Tas dari Kaos Lama</h3>
-                <p className="text-sm opacity-90">Made at Theorem with love</p>
-              </div>
-
+      {/* VIDEO TUTORIALS GRID */}
+      <section className="pb-12 px-4">
+        <div className="max-w-6xl mx-auto">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+            {filteredVideos.map((video) => (
               <div
-                className="relative cursor-pointer"
-                onClick={() =>
-                  window.open(
-                    "https://youtu.be/rcw0ch2fxn8?si=ajxR0C6K9ZwRZHRc",
-                    "_blank"
-                  )
-                }
+                key={video.id}
+                className="bg-white rounded-3xl shadow-lg hover:shadow-xl transition-shadow overflow-hidden border border-gray-200 flex flex-col justify-between"
               >
-                <iframe
-                  className="w-full aspect-video"
-                  src="https://www.youtube.com/embed/rcw0ch2fxn8"
-                  title="Tas dari Kaos Lama"
-                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                  allowFullScreen
-                ></iframe>
+                <div>
+                  <div className="bg-[#66AC6E] px-6 pt-5 pb-3 text-white rounded-t-3xl">
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span className="text-[11px] font-bold bg-white/20 px-2.5 py-0.5 rounded-full">
+                        {video.category}
+                      </span>
+                      <PlayCircle size={16} className="text-[#E3B214] shrink-0" />
+                    </div>
+                    <h3 className="text-lg font-semibold line-clamp-1" title={video.title}>
+                      {video.title}
+                    </h3>
+                    <p className="text-xs opacity-90">Channel: {video.channel}</p>
+                  </div>
+
+                  <div className="relative bg-black">
+                    <iframe
+                      className="w-full aspect-video"
+                      src={`https://www.youtube.com/embed/${video.id}`}
+                      title={video.title}
+                      loading="lazy"
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    ></iframe>
+                  </div>
+
+                  <div className="p-6 pb-4">
+                    <p className="font-semibold text-base text-[#66AC6E]">
+                      Cara <span className="text-[#E3B214]">Pembuatan :</span>
+                    </p>
+
+                    <ul className="text-gray-700 text-sm mt-2 space-y-1.5 list-decimal list-inside leading-relaxed">
+                      {video.steps.map((step, idx) => (
+                        <li key={idx}>{step}</li>
+                      ))}
+                    </ul>
+                  </div>
+                </div>
+
+                <div className="px-6 pb-6">
+                  <a
+                    href={`https://www.youtube.com/watch?v=${video.id}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full bg-[#E3B214] hover:bg-yellow-500 text-white font-semibold py-2.5 rounded-full flex items-center justify-center gap-2 transition shadow-md text-sm"
+                  >
+                    <span>Lihat di YouTube</span>
+                    <ExternalLink size={15} />
+                  </a>
+                </div>
               </div>
-
-              <div className="p-6">
-                <p className="font-semibold text-lg text-[#66AC6E]">
-                  Cara <span className="text-[#f1c93b]">Pembuatan :</span>
-                </p>
-
-                <ul className="text-gray-700 text-sm mt-2 space-y-1 list-decimal list-inside">
-                  <li>Gunting bagian lengan dan leher kaos.</li>
-                  <li>Ikat bagian bawahnya agar tertutup rapat.</li>
-                  <li>Tas ramah lingkungan siap digunakan!</li>
-                </ul>
-
-                <button
-                  onClick={() =>
-                    window.open(
-                      "https://youtu.be/rcw0ch2fxn8?si=ajxR0C6K9ZwRZHRc",
-                      "_blank"
-                    )
-                  }
-                  className="w-full bg-[#E3B214] hover:bg-[#E3B214] text-gray-800 font-semibold py-2.5 rounded-full mt-5"
-                >
-                  Lihat YouTube
-                </button>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>

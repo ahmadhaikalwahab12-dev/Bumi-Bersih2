@@ -4,23 +4,51 @@ import React, { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Sparkles, Heart, Upload, Palette, MessageCircle, HelpCircle, ArrowRight, ShieldCheck } from "lucide-react";
+import { Upload, HelpCircle } from "lucide-react";
+import { auth } from "@/lib/firebase";
 
 import QuizCard from "@/app/components/QuizCard";
 import UploadFanwork from "@/app/components/UploadFanwork";
 
 export default function Fanwork() {
   const [showUploadModal, setShowUploadModal] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
   const router = useRouter();
 
   const handleUploadClick = async () => {
     try {
-      const res = await fetch("/api/auth/check", { credentials: "include" });
+      let res = await fetch("/api/auth/check", {
+        credentials: "include",
+        cache: "no-store",
+      });
+
+      // Jika cookie session belum sinkron padahal Firebase login aktif, sinkronkan dulu
+      if (res.status !== 200 && auth?.currentUser) {
+        try {
+          const token = await auth.currentUser.getIdToken(true);
+          const syncRes = await fetch("/api/auth/session", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ token }),
+            credentials: "include",
+          });
+          if (syncRes.ok) {
+            res = await fetch("/api/auth/check", {
+              credentials: "include",
+              cache: "no-store",
+            });
+          }
+        } catch (syncErr) {
+          console.warn("Firebase auto-sync gagal:", syncErr);
+        }
+      }
+
       if (res.status !== 200) {
         alert("Silakan login terlebih dahulu untuk mengunggah karya.");
         router.push("/sign-in");
         return;
       }
+
       setShowUploadModal(true);
     } catch {
       router.push("/sign-in");
@@ -64,16 +92,20 @@ export default function Fanwork() {
         </div>
       </section>
 
-      {/* TENTANG HALAMAN FANWORK (PANDUAN & KEJELASAN PAGE) */}
+      {/* TENTANG HALAMAN FANWORK */}
       <section className="pb-12 px-4">
         <div className="max-w-5xl mx-auto">
           <div className="border border-green-200 bg-green-50/40 rounded-3xl p-6 sm:p-8">
-            <h2 className="text-2xl md:text-3xl font-bold text-[#66AC6E] mb-6">
-              Panduan Komunitas <span className="text-[#E3B214]">Fanwork</span>
-            </h2>
+            <div className="flex items-center gap-2 mb-6">
+              <span className="w-8 h-8 rounded-xl bg-green-100 text-[#66AC6E] flex items-center justify-center font-bold">
+                <HelpCircle size={18} />
+              </span>
+              <h2 className="text-2xl md:text-3xl font-bold text-[#66AC6E]">
+                Panduan Komunitas <span className="text-[#E3B214]">Fanwork</span>
+              </h2>
+            </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {/* Card 1 */}
               <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
                 <div>
                   <h3 className="text-lg font-bold text-gray-800 mb-2">1. Apa yang Bisa Diunggah?</h3>
@@ -86,7 +118,6 @@ export default function Fanwork() {
                 </div>
               </div>
 
-              {/* Card 2 */}
               <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
                 <div>
                   <h3 className="text-lg font-bold text-gray-800 mb-2">2. Apresiasi Komunitas</h3>
@@ -99,7 +130,6 @@ export default function Fanwork() {
                 </div>
               </div>
 
-              {/* Card 3 */}
               <div className="bg-white border border-gray-100 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
                 <div>
                   <h3 className="text-lg font-bold text-gray-800 mb-2">3. Manajemen Karyamu</h3>
@@ -162,7 +192,7 @@ export default function Fanwork() {
           </div>
 
           {/* GRID FANWORK */}
-          <QuizCard />
+          <QuizCard refreshKey={refreshKey} />
         </div>
       </section>
 
@@ -229,9 +259,7 @@ export default function Fanwork() {
             <UploadFanwork
               onClose={() => setShowUploadModal(false)}
               onSuccess={() => {
-                if (typeof window !== "undefined") {
-                  window.location.reload();
-                }
+                setRefreshKey((k) => k + 1);
               }}
             />
           </div>

@@ -15,6 +15,7 @@ import {
   serverTimestamp,
 } from "firebase/firestore";
 import { onAuthStateChanged } from "firebase/auth";
+import { optimizeImageForUpload } from "@/lib/imageUpload";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -359,21 +360,21 @@ export default function RecycleCraftPage() {
     fetchPosts();
   }, []);
 
-  const handleFileChange = (e) => {
-    const file = e.target.files[0];
+  const handleFileChange = async (e) => {
+    const file = e.target.files?.[0];
     if (!file) return;
 
-    if (file.size > 20 * 1024 * 1024) {
-      setUploadError("Ukuran file gambar maksimal 20MB!");
-      return;
+    try {
+      const { file: optimizedFile, dataUrl } = await optimizeImageForUpload(file, 1400, 0.82);
+      setUploadData((p) => ({
+        ...p,
+        file: optimizedFile,
+        preview: dataUrl,
+      }));
+      setUploadError("");
+    } catch (err) {
+      setUploadError(err.message || "Gagal memproses file gambar!");
     }
-
-    setUploadData((p) => ({
-      ...p,
-      file,
-      preview: URL.createObjectURL(file),
-    }));
-    setUploadError("");
   };
 
   const handleUpload = async () => {
@@ -398,13 +399,17 @@ export default function RecycleCraftPage() {
       try {
         const form = new FormData();
         form.append("file", uploadData.file);
-        const res = await fetch("/api/upload", { method: "POST", body: form });
+        const res = await fetch("/api/upload", {
+          method: "POST",
+          body: form,
+          credentials: "include",
+        });
         if (res.ok) {
           const data = await res.json();
           uploadedUrl = data.url;
         }
       } catch (uploadErr) {
-        console.warn("Server upload fallback to preview URL:", uploadErr);
+        console.warn("Server upload fallback to compressed Data URL:", uploadErr);
       }
 
       const finalImageUrl = uploadedUrl || uploadData.preview;

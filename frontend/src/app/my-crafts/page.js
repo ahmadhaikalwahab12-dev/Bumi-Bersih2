@@ -112,10 +112,28 @@ export default function MyCraftsPage() {
     if (!editData.title.trim()) return alert("Judul tidak boleh kosong!");
     setIsSaving(true);
     try {
-      await updateDoc(doc(db, "recycle-crafts", editingPost.id), {
-        title: editData.title,
-        description: editData.description,
-      });
+      if (db && !editingPost.id.startsWith("craft-custom-")) {
+        try {
+          await updateDoc(doc(db, "recycle-crafts", editingPost.id), {
+            title: editData.title,
+            description: editData.description,
+          });
+        } catch (fsErr) {
+          console.warn("Firestore edit fallback to local:", fsErr);
+        }
+      }
+
+      // Sinkronkan juga ke localStorage jika tersimpan secara lokal
+      try {
+        const saved = localStorage.getItem("bumi_bersih_local_crafts");
+        if (saved) {
+          const list = JSON.parse(saved).map((p) =>
+            p.id === editingPost.id ? { ...p, ...editData } : p
+          );
+          localStorage.setItem("bumi_bersih_local_crafts", JSON.stringify(list));
+        }
+      } catch {}
+
       setPosts((prev) =>
         prev.map((p) =>
           p.id === editingPost.id ? { ...p, ...editData } : p

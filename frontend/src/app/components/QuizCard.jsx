@@ -1,19 +1,38 @@
 "use client";
 import React, { useState, useEffect } from "react";
-import { Heart, MessageCircle, X, Search, RotateCcw, Maximize2, Send, Share2 } from "lucide-react";
+import { Heart, MessageCircle, X, Search, RotateCcw, Send, Share2 } from "lucide-react";
 import Image from "next/image";
+import { auth } from "@/lib/firebase";
+
+async function ensureServerSession() {
+  if (!auth?.currentUser) return false;
+  try {
+    const token = await auth.currentUser.getIdToken(true);
+    const res = await fetch("/api/auth/session", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token }),
+      credentials: "include",
+    });
+    return res.ok;
+  } catch {
+    return false;
+  }
+}
 
 /* =========================================================================
-   CARD ITEM COMPONENT (KARTU FANWORK SESUAI GAYA & TYPOGRAPHY SITUS)
+   CARD ITEM COMPONENT
    ========================================================================= */
 function CardItem({
   id,
   username = "Sobat Bumi",
   likes: initialLikes = 0,
   commentsCount: initialCommentsCount = 0,
+  initialComments = [],
   title = "Karya Fanwork",
   description = "",
   imageUrl,
+  currentUserName = "",
 }) {
   const numLikes =
     typeof initialLikes === "number"
@@ -28,153 +47,221 @@ function CardItem({
   const [isZoomOpen, setIsZoomOpen] = useState(false);
   const [imgError, setImgError] = useState(false);
 
-  // Komentar state
-  const [comments, setComments] = useState([]);
-  const [commentsCount, setCommentsCount] = useState(initialCommentsCount);
+  const [comments, setComments] = useState(Array.isArray(initialComments) ? initialComments : []);
+  const [commentsCount, setCommentsCount] = useState(
+    Math.max(initialCommentsCount, Array.isArray(initialComments) ? initialComments.length : 0)
+  );
   const [newComment, setNewComment] = useState("");
   const [guestName, setGuestName] = useState("");
-  const [currentUserName, setCurrentUserName] = useState("");
+  const [isSendingComment, setIsSendingComment] = useState(false);
+  const [commentNotice, setCommentNotice] = useState("");
   const [copiedShare, setCopiedShare] = useState(false);
 
   const isNumericId = typeof id === "number" || (!isNaN(Number(id)) && Number(id) > 0);
 
-  // Load status like awal dari localStorage dan server
+  // Sync awal: status like & jumlah komentar (dari DB dan fallback localStorage)
   useEffect(() => {
+    let active = true;
+
     try {
       const storedLikes = JSON.parse(localStorage.getItem("bumi_bersih_fanwork_liked_ids") || "[]");
       if (storedLikes.includes(id)) {
         setIsLiked(true);
       }
+
+      const localComments = JSON.parse(
+        localStorage.getItem(`bumi_bersih_fanwork_comments_${id}`) || "[]"
+      );
+      if (localComments.length > 0) {
+        const base = Array.isArray(initialComments) ? initialComments : [];
+        const baseIds = new Set(base.map((c) => c.id));
+        const extra = localComments.filter((c) => !baseIds.has(c.id));
+        if (extra.length > 0 && active) {
+          const merged = [...extra, ...base];
+          setComments(merged);
+          setCommentsCount(merged.length);
+        }
+      }
     } catch {}
 
-    // Cek username login
-    fetch("/api/user/me", { credentials: "include" })
-      .then((r) => (r.ok ? r.json() : null))
-      .then((u) => {
-        if (u?.name) setCurrentUserName(u.name);
-      })
-      .catch(() => {});
-
     if (isNumericId) {
-      fetch(`/api/fanworks/${id}/likes`, { credentials: "include" })
+      fetch(`/api/fanworks/${id}/likes`, { credentials: "include", cache: "no-store" })
         .then((res) => (res.ok ? res.json() : null))
         .then((json) => {
-          if (json?.success && json.data) {
-            if (typeof json.data.isLiked === "boolean") {
-              setIsLiked(json.data.isLiked);
-            }
+          if (active && json?.success && json.data) {
             if (typeof json.data.totalLikes === "number") {
               setLikes(json.data.totalLikes);
+            }
+            if (typeof json.data.isLiked === "boolean") {
+              setIsLiked(json.data.isLiked);
             }
           }
         })
         .catch(() => {});
     }
-  }, [id, isNumericId]);
 
-  // Load komentar gabungan (Server + Local Storage)
+    return () => {
+      active = false;
+    };
+  }, [id, isNumericId, initialComments]);
+
+  // Muat ulang komentar terbaru dari server ketika modal dibuka
   useEffect(() => {
-    let localComments = [];
-    try {
-      localComments = JSON.parse(localStorage.getItem(`bumi_bersih_fanwork_comments_${id}`) || "[]");
-    } catch {}
+    if (!isCommentOpen || !isNumericId) return;
+    let active = true;
 
-    if (isCommentOpen) {
-      if (isNumericId) {
-        fetch(`/api/fanworks/${id}/comments`, { credentials: "include" })
-          .then((res) => (res.ok ? res.json() : null))
-          .then((json) => {
-            if (json?.success && Array.isArray(json.data)) {
-              // Gabungkan komentar server dengan komentar lokal baru (tanpa duplikat ID)
-              const serverIds = new Set(json.data.map((c) => c.id));
-              const extraLocal = localComments.filter((c) => !serverIds.has(c.id));
-              const combined = [...extraLocal, ...json.data];
-              setComments(combined);
-              setCommentsCount(combined.length);
-            } else if (localComments.length > 0) {
-              setComments(localComments);
-              setCommentsCount(localComments.length);
-            }
-          })
-          .catch(() => {
-            if (localComments.length > 0) {
-              setComments(localComments);
-              setCommentsCount(localComments.length);
-            }
-          });
-      } else if (localComments.length > 0) {
-        setComments(localComments);
-        setCommentsCount(localComments.length);
-      }
-    }
+    fetch(`/api/fanworks/${id}/comments`, { credentials: "include", cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json) => {
+        if (!active || !json?.success || !Array.isArray(json.data)) return;
+        let localComments = [];
+        try {
+          localComments = JSON.parse(
+            localStorage.getItem(`bumi_bersih_fanwork_comments_${id}`) || "[]"
+          );
+        } catch {}
+
+        const serverIds = new Set(json.data.map((c) => c.id));
+        const onlyOffline = localComments.filter((c) => !serverIds.has(c.id));
+        const merged = [...onlyOffline, ...json.data];
+        setComments(merged);
+        setCommentsCount(merged.length);
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
   }, [isCommentOpen, id, isNumericId]);
 
-  // Toggle Like (Real-time 0ms langsung terupdate di UI)
-  const toggleLike = (e) => {
+  const updateLocalLikedStorage = (nextLiked) => {
+    try {
+      const storedIds = JSON.parse(localStorage.getItem("bumi_bersih_fanwork_liked_ids") || "[]");
+      const updatedIds = nextLiked
+        ? [...new Set([...storedIds, id])]
+        : storedIds.filter((item) => item !== id);
+      localStorage.setItem("bumi_bersih_fanwork_liked_ids", JSON.stringify(updatedIds));
+
+      // Simpan snapshot kartu lengkap agar halaman /fanwork-liked selalu bisa menampilkannya
+      const storedItems = JSON.parse(localStorage.getItem("bumi_bersih_fanwork_liked_items") || "[]");
+      let updatedItems = storedItems.filter((item) => item.id !== id);
+      if (nextLiked) {
+        updatedItems.unshift({
+          id,
+          title,
+          description,
+          imageUrl,
+          user: { name: username },
+          _count: { likes: likes + 1, comments: commentsCount },
+          comments,
+        });
+      }
+      localStorage.setItem("bumi_bersih_fanwork_liked_items", JSON.stringify(updatedItems));
+    } catch {}
+  };
+
+  // Toggle Like (Real-time UI + Database Prisma + Snapshot Local)
+  const toggleLike = async (e) => {
     if (e) e.stopPropagation();
 
     const nextLiked = !isLiked;
     setIsLiked(nextLiked);
     setLikes((prev) => (nextLiked ? prev + 1 : Math.max(0, prev - 1)));
+    updateLocalLikedStorage(nextLiked);
 
-    // Simpan ke localStorage agar awet
-    try {
-      const storedLikes = JSON.parse(localStorage.getItem("bumi_bersih_fanwork_liked_ids") || "[]");
-      const updated = nextLiked
-        ? [...new Set([...storedLikes, id])]
-        : storedLikes.filter((item) => item !== id);
-      localStorage.setItem("bumi_bersih_fanwork_liked_ids", JSON.stringify(updated));
-    } catch {}
-
-    // Sinkronisasi background ke server database
     if (isNumericId) {
-      fetch(`/api/fanworks/${id}/likes`, {
-        method: nextLiked ? "POST" : "DELETE",
-        credentials: "include",
-      }).catch((err) => {
-        console.warn("Background like sync notice:", err);
-      });
+      try {
+        const sendLike = () =>
+          fetch(`/api/fanworks/${id}/likes`, {
+            method: nextLiked ? "POST" : "DELETE",
+            credentials: "include",
+          });
+
+        let res = await sendLike();
+        if (res.status === 401 && auth?.currentUser) {
+          const synced = await ensureServerSession();
+          if (synced) res = await sendLike();
+        }
+
+        if (res.ok) {
+          const json = await res.json();
+          if (json?.success && json.data) {
+            setLikes(json.data.totalLikes);
+            setIsLiked(json.data.isLiked);
+          }
+        }
+      } catch (err) {
+        console.warn("Sinkronisasi like server notice:", err);
+      }
     }
   };
 
-  // Submit Komentar (Langsung terupdate instan & tanpa bug)
+  // Submit Komentar (Update instan UI + Simpan ke DB Prisma tanpa duplikat)
   const handleSendComment = async (e) => {
     e.preventDefault();
     const content = newComment.trim();
-    if (!content) return;
+    if (!content || isSendingComment) return;
+
+    setIsSendingComment(true);
+    setCommentNotice("");
 
     const author = currentUserName || guestName.trim() || "Sobat Bumi";
-    const tempComment = {
-      id: "comment-" + Date.now(),
-      content: content,
+    const tempId = `temp-${Date.now()}`;
+    const optimisticComment = {
+      id: tempId,
+      content,
       user: { name: author },
       createdAt: new Date().toISOString(),
     };
 
-    // 1. Langsung update tampilan tanpa delay
-    const updatedList = [tempComment, ...comments];
-    setComments(updatedList);
+    // Tampilkan langsung di daftar komentar tanpa menunggu
+    setComments((prev) => [optimisticComment, ...prev]);
     setCommentsCount((prev) => prev + 1);
     setNewComment("");
 
-    // 2. Simpan ke localStorage agar tidak hilang saat refresh
-    try {
-      const savedKey = `bumi_bersih_fanwork_comments_${id}`;
-      const existing = JSON.parse(localStorage.getItem(savedKey) || "[]");
-      localStorage.setItem(savedKey, JSON.stringify([tempComment, ...existing]));
-    } catch {}
+    let savedToServer = false;
 
-    // 3. Kirim ke API di background jika ada database
     if (isNumericId) {
-      fetch(`/api/fanworks/${id}/comments`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ content }),
-        credentials: "include",
-      }).catch((err) => {
-        console.warn("Background comment sync notice:", err);
-      });
+      try {
+        const postComment = () =>
+          fetch(`/api/fanworks/${id}/comments`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ content }),
+            credentials: "include",
+          });
+
+        let res = await postComment();
+        if (res.status === 401 && auth?.currentUser) {
+          const synced = await ensureServerSession();
+          if (synced) res = await postComment();
+        }
+
+        if (res.ok) {
+          const json = await res.json();
+          if (json?.success && json.data) {
+            savedToServer = true;
+            // Ganti komentar sementara dengan komentar asli dari database (anti-duplikat)
+            setComments((prev) =>
+              prev.map((c) => (c.id === tempId ? json.data : c))
+            );
+          }
+        }
+      } catch (err) {
+        console.warn("Comment server post fallback to local:", err);
+      }
     }
+
+    if (!savedToServer) {
+      try {
+        const savedKey = `bumi_bersih_fanwork_comments_${id}`;
+        const existing = JSON.parse(localStorage.getItem(savedKey) || "[]");
+        localStorage.setItem(savedKey, JSON.stringify([optimisticComment, ...existing]));
+        setCommentNotice("Komentar ditampilkan langsung (masuk akun untuk sinkron ke server).");
+      } catch {}
+    }
+
+    setIsSendingComment(false);
   };
 
   const handleShare = (e) => {
@@ -193,9 +280,7 @@ function CardItem({
 
   return (
     <>
-      {/* KARTU UTAMA DENGAN TIPOGRAFI STANDAR SITUS */}
       <div className="bg-white rounded-3xl border border-gray-100 shadow-md hover:shadow-xl transition-all duration-300 flex flex-col overflow-hidden group">
-        {/* Gambar Karya */}
         <div
           onClick={() => setIsZoomOpen(true)}
           className="relative aspect-[4/3] w-full bg-gray-100 overflow-hidden cursor-pointer"
@@ -207,14 +292,18 @@ function CardItem({
             className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
             onError={() => setImgError(true)}
-            unoptimized={typeof safeImgSrc === "string" && (safeImgSrc.startsWith("http") || safeImgSrc.endsWith(".svg"))}
+            unoptimized={
+              typeof safeImgSrc === "string" &&
+              (safeImgSrc.startsWith("http") ||
+                safeImgSrc.startsWith("data:") ||
+                safeImgSrc.endsWith(".svg"))
+            }
           />
           <div className="absolute top-3 left-3 bg-[#66AC6E] text-white text-xs font-semibold px-3 py-1 rounded-full shadow-sm">
             Karya Fanwork
           </div>
         </div>
 
-        {/* Isi Kartu */}
         <div className="p-5 flex-1 flex flex-col justify-between">
           <div>
             <div className="flex items-center gap-2.5 mb-2.5">
@@ -235,7 +324,6 @@ function CardItem({
             </p>
           </div>
 
-          {/* Action Bar */}
           <div className="pt-3 border-t border-gray-100 flex items-center justify-between gap-2">
             <button
               onClick={toggleLike}
@@ -311,7 +399,7 @@ function CardItem({
                 width={1200}
                 height={900}
                 className="rounded-xl object-contain max-h-[65vh] w-auto mx-auto shadow-md"
-                unoptimized={typeof safeImgSrc === "string" && (safeImgSrc.startsWith("http") || safeImgSrc.endsWith(".svg"))}
+                unoptimized
               />
             </div>
 
@@ -337,7 +425,7 @@ function CardItem({
         </div>
       )}
 
-      {/* MODAL KOMENTAR INSTAN & BEBAS BUG */}
+      {/* MODAL KOMENTAR INSTAN */}
       {isCommentOpen && (
         <div
           className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm"
@@ -360,7 +448,6 @@ function CardItem({
               </button>
             </div>
 
-            {/* List Komentar */}
             <div className="p-4 flex-1 overflow-y-auto space-y-3 bg-gray-50/50">
               {comments.length === 0 ? (
                 <div className="py-8 text-center">
@@ -391,8 +478,12 @@ function CardItem({
               )}
             </div>
 
-            {/* Form Input Komentar */}
             <form onSubmit={handleSendComment} className="p-3 border-t border-gray-100 bg-white space-y-2 shrink-0">
+              {commentNotice && (
+                <p className="text-[11px] text-amber-700 bg-amber-50 px-2.5 py-1 rounded-lg">
+                  {commentNotice}
+                </p>
+              )}
               {!currentUserName && (
                 <input
                   type="text"
@@ -413,7 +504,7 @@ function CardItem({
                 />
                 <button
                   type="submit"
-                  disabled={!newComment.trim()}
+                  disabled={!newComment.trim() || isSendingComment}
                   className="w-8 h-8 rounded-full bg-[#66AC6E] hover:bg-green-700 disabled:opacity-40 text-white flex items-center justify-center transition shadow-sm active:scale-95 shrink-0"
                   title="Kirim Komentar"
                 >
@@ -431,29 +522,32 @@ function CardItem({
 /* =========================================================================
    GRID KUMPULAN FANWORK
    ========================================================================= */
-export default function QuizCard() {
+export default function QuizCard({ refreshKey = 0 }) {
   const [fanworks, setFanworks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [searchQuery, setSearchQuery] = useState("");
+  const [currentUserName, setCurrentUserName] = useState("");
 
   const exampleFanworks = [
     {
       id: "example-1",
       user: { name: "Sobat Bumi Hijau" },
       title: "Flora & Fana: Pahlawan Pemilah Sampah",
-      description: "Ilustrasi maskot Fora dan Fana sedang mengedukasi warga memisahkan sampah organik dan daur ulang.",
+      description:
+        "Ilustrasi maskot Fora dan Fana sedang mengedukasi warga memisahkan sampah organik dan daur ulang.",
       imageUrl: "/images/fan_page_1.png",
-      likes: 12,
-      commentsCount: 3,
+      likes: 0,
+      comments: [],
     },
     {
       id: "example-2",
       user: { name: "Kreator Lestari" },
       title: "Harmoni Alam Tanpa Plastik Sekali Pakai",
-      description: "Karya seni visual yang menyuarakan pentingnya gaya hidup zero waste untuk menyelamatkan ekosistem bumi.",
+      description:
+        "Karya seni visual yang menyuarakan pentingnya gaya hidup zero waste untuk menyelamatkan ekosistem bumi.",
       imageUrl: "/images/fan_page_2.png",
-      likes: 19,
-      commentsCount: 5,
+      likes: 0,
+      comments: [],
     },
   ];
 
@@ -463,11 +557,22 @@ export default function QuizCard() {
       const q = params.get("search");
       if (q) setSearchQuery(q);
     }
+
+    // Muat info user yang sedang login sekali di induk
+    fetch("/api/user/me", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((u) => {
+        if (u?.name) setCurrentUserName(u.name);
+        else if (auth?.currentUser?.displayName) setCurrentUserName(auth.currentUser.displayName);
+      })
+      .catch(() => {
+        if (auth?.currentUser?.displayName) setCurrentUserName(auth.currentUser.displayName);
+      });
   }, []);
 
   useEffect(() => {
     fetchFanworks();
-  }, []);
+  }, [refreshKey]);
 
   const fetchFanworks = async () => {
     try {
@@ -563,10 +668,12 @@ export default function QuizCard() {
               id={item.id}
               username={item.user?.name || "Sobat Bumi"}
               likes={item._count?.likes ?? item.likes ?? 0}
-              commentsCount={item._count?.comments ?? item.commentsCount ?? 0}
+              commentsCount={item._count?.comments ?? item.comments?.length ?? 0}
+              initialComments={item.comments || []}
               title={item.title}
               description={item.description}
               imageUrl={item.imageUrl}
+              currentUserName={currentUserName}
             />
           ))}
         </div>
